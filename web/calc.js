@@ -7,7 +7,7 @@
   function num(id){ return parseFloat($(id).value); }
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
-  var FIELDS = ['app','appDesc','fovH','fovV','wd','depth','defect','k','color','globalOnly','speed','exposure','nom','coc','task','backlight','material','tcolor','lamCons','lamC','lamFwhm','lamMin','lamMax','ambient','showPrice','cur','rate','glare','useDemo','showBrand','envOn','envExpo','envTmin','envTmax','envHumid','envVib','envShock','envFood','envAtex','envSpL','envSpW','envSpH'];
+  var FIELDS = ['app','appDesc','fovH','fovV','wd','depth','defect','k','color','globalOnly','speed','exposure','nom','coc','task','backlight','material','tcolor','lamCons','lamC','lamFwhm','lamMin','lamMax','ambient','showPrice','glare','useDemo','showBrand','envOn','envExpo','envTmin','envTmax','envHumid','envVib','envShock','envFood','envAtex','envSpL','envSpW','envSpH'];
   var ENV_DEF={envOn:false,envExpo:'sec',envTmin:'10',envTmax:'35',envHumid:false,envVib:'aucune',envShock:'aucun',envFood:false,envAtex:false,envSpL:'',envSpW:'',envSpH:''};
   function readInputs(){
     return { fovH:num('fovH'), fovV:num('fovV'), wd:num('wd'), depth:num('depth')||0, defect:num('defect'), k:num('k'),
@@ -15,7 +15,7 @@
       nom:num('nom'), cocPx:num('coc'), task:$('task').value, backlight:$('backlight').checked,
       material:$('material').value, tcolor:$('tcolor').value, lamCons:$('lamCons').value,
       lamC:num('lamC'), lamFwhm:num('lamFwhm'), lamMin:num('lamMin'), lamMax:num('lamMax'),
-      ambient:$('ambient').value, showPrice:$('showPrice').checked, rate:num('rate')>0?num('rate'):1, glare:$('glare').checked, nstar:2 };
+      ambient:$('ambient').value, showPrice:$('showPrice').checked, glare:$('glare').checked, nstar:2 };
   }
   function readEnv(){
     return { on:$('envOn').checked, expo:$('envExpo').value, tMin:num('envTmin'), tMax:num('envTmax'), humid:$('envHumid').checked,
@@ -92,11 +92,13 @@
   function KTXT(k){ return t(KTXT0[k]); }
   function STXT(k){ return t(STXT0[k]); }
 
-  function money(usd, rate){ var cur=$('cur').value, v=usd*(cur==='EUR'?rate:1); return n(Math.round(v/10)*10,0)+' '+(cur==='EUR'?'€':'$'); }
+  /* prix toujours en euros hors taxes, arrondis à 10 € par le moteur */
+  function money(eur){ return Number(eur).toLocaleString(I.locale,{style:'currency',currency:'EUR',minimumFractionDigits:0,maximumFractionDigits:0}); }
+  function priceDate(){ var d=new Date(C.PRICE_DATE+'T12:00:00'); return isNaN(d) ? C.PRICE_DATE : d.toLocaleDateString(I.locale,{day:'numeric',month:'long',year:'numeric'}); }
   function priceCell(s, inp){
     var p=C.estimatePrice(s);
     if(p.quote) return '<span class="muted" title="'+esc(p.why)+'">'+t('sur devis')+'</span>';
-    return '<span title="'+t('{basis} · fourchette {lo} – {hi}',{basis:esc(p.basis),lo:esc(money(p.lo,inp.rate)),hi:esc(money(p.hi,inp.rate))})+'">≈ '+money(p.usd,inp.rate)+'</span>';
+    return '<span title="'+t('{basis} · fourchette {lo} – {hi}',{basis:esc(p.basis),lo:esc(money(p.lo)),hi:esc(money(p.hi))})+'">≈ '+money(p.eur)+'</span>';
   }
   function chartSvg(L){
     var W=720,H=250,l=52,r=16,t=14,b=52, pw=W-l-r, ph=H-t-b, xmax=L.cutoff;
@@ -206,7 +208,7 @@
         +'<td class="n num"><span class="lbl">'+t('Résolution')+' </span>'+n(s.w)+' × '+n(s.h)+'</td><td class="n num"><span class="lbl">'+t('Pixel')+' </span>'+n(s.p,2)+' µm</td><td><span class="lbl">'+t('Obturateur')+' </span>'+(s.sh==='global'?t('global'):t('roulant'))+'</td>'
         +'<td class="n num"><span class="lbl">'+t('Px/défaut')+' </span>'+n(e.ppd,1)+'<span class="bar" aria-hidden="true"><i style="width:'+pct+'%"></i></span></td><td class="n num"><span class="lbl">'+t('Grandissement')+' </span>'+n(e.m,4)+'×'+(e.portrait?' ↻':'')+'</td><td>'+verdict+'</td>'+(inp.showPrice?'<td class="n num"><span class="lbl">'+t('Caméra')+' </span>'+priceCell(s,inp)+'</td>':'')+'</tr>';
     });
-    h+='</tbody></table></div><div class="pad" style="padding-top:4px">'+(inp.showPrice?'<p class="note">'+t('Prix indicatif hors taxes d\'une caméra monochrome USB3 de même résolution (Basler ace 2, revendeur américain), fourchette ±25 %. Interface, couleur, volume et droits de douane changent le prix : à confirmer par devis.')+'</p>':'')+'<p class="note">'+t('↻ : capteur tourné de 90° pour mieux couvrir le champ. La barre atteint la moitié à la valeur exigée.')+'</p></div></section>';
+    h+='</tbody></table></div><div class="pad" style="padding-top:4px">'+(inp.showPrice?'<p class="note">'+t('Prix indicatif hors taxes, en euros, d\'une caméra monochrome de même capteur : moyenne des prix publics relevés le {date} chez {n} fabricants de caméras industrielles au total (nombre de fabricants et fourchette de chaque capteur dans l\'infobulle du prix). Interface, couleur, volume et remises changent le prix : à confirmer par devis.',{n:C.PRICE_MAKERS,date:priceDate()})+'</p>':'')+'<p class="note">'+t('↻ : capteur tourné de 90° pour mieux couvrir le champ. La barre atteint la moitié à la valeur exigée.')+'</p></div></section>';
 
     var showBrand=$('showBrand').checked;
     h += '<section id="c-objectif" class="card" style="overflow:hidden"><div class="ch"><b>'+t('Objectif à spécifier')+'</b><span>'+t('Neutre, valable pour toute marque')+'</span></div><div class="spec">';
@@ -245,7 +247,7 @@
       +'<p class="note">'+esc(f.text)+'</p></div>';
     h += '<div><span class="cap">'+t('Polarisation')+'</span><span class="big">'+(L.pol.use?t('Conseillée'):t('Inutile'))+'</span>'+(L.pol.use?'<p class="note">'+esc(L.pol.text)+'</p>':'<p class="note">'+t('Aucun reflet ni matière transparente signalés. Cochez « Reflets gênants » si la surface brille.')+'</p>')+'</div>';
     h += '</div><div class="pad" style="padding-top:0">'+flagsHtml(L.flags.concat(L.notes.map(function(m){return {t:'info',m:m}})));
-    h += '<ul class="srcs">'+L.src.concat(inp.showPrice?['mvstore']:[]).map(function(k){var s=C.SRC[k]; return s?'<li><a href="'+s.u+'" target="_blank" rel="noopener noreferrer">'+esc(t(s.t))+'</a></li>':''}).join('')+'</ul>';
+    h += '<ul class="srcs">'+L.src.concat(inp.showPrice?['prix']:[]).map(function(k){var s=C.SRC[k]; return s?'<li><a href="'+s.u+'" target="_blank" rel="noopener noreferrer">'+esc(t(s.t))+'</a></li>':''}).join('')+'</ul>';
     h += '<p class="note">'+t('Le décalage vers le bleu suit λ = λ₀ √(1 − (sin θ ÷ n*)²) avec n* ≈ 2 supposé, une valeur indicative : la fiche du filtre donne la valeur exacte.')+'</p></div></section>';
 
     if(E) h += envSection(E, inp);

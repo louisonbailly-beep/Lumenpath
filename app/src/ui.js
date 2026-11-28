@@ -10,7 +10,7 @@
       nom:num('nom'), cocPx:num('coc'), task:$('task').value, backlight:$('backlight').checked,
       material:$('material').value, tcolor:$('tcolor').value, lamCons:$('lamCons').value,
       lamC:num('lamC'), lamFwhm:num('lamFwhm'), lamMin:num('lamMin'), lamMax:num('lamMax'),
-      ambient:$('ambient').value, showPrice:$('showPrice').checked, rate:num('rate')>0?num('rate'):1, glare:$('glare').checked, nstar:2 };
+      ambient:$('ambient').value, showPrice:$('showPrice').checked, glare:$('glare').checked, nstar:2 };
   }
   var PRESETS = {
     aspect:{fovH:100,fovV:80,wd:300,depth:5,defect:200,k:3,speed:0,exposure:200,nom:5.6,task:'detection',backlight:false,material:'general',lamCons:'auto',ambient:'maitrisee',glare:false},
@@ -34,11 +34,11 @@
   var KTXT={plein:'Résolution au moins égale au Nyquist',suffisant:'Résolution suffisante',limite:'Résolution limite',insuffisant:'Résolution insuffisante',inconnu:'Résolution inconnue'};
   var TCLS={standard:'neutral',macro:'neutral',telecentrique:'neutral'};
 
-  function money(usd, rate){ var cur=$('cur').value, v=usd*(cur==='EUR'?rate:1); return n(Math.round(v/10)*10,0)+' '+(cur==='EUR'?'€':'$'); }
+  function money(eur){ return n(eur,0)+' €'; }
   function priceCell(s, inp){
     var p=C.estimatePrice(s);
     if(p.quote) return '<span class="unit" title="'+esc(p.why)+'">sur devis</span>';
-    return '<span title="'+esc(p.basis)+'">≈ '+money(p.usd,inp.rate)+'</span> <span class="unit">'+money(p.lo,inp.rate)+' – '+money(p.hi,inp.rate)+'</span>';
+    return '<span title="'+esc(p.basis)+'">≈ '+money(p.eur)+'</span> <span class="unit">'+money(p.lo)+' – '+money(p.hi)+'</span>';
   }
   function chartSvg(L){
     var W=640,H=272,l=46,r=14,t=12,b=58, pw=W-l-r, ph=H-t-b, xmax=L.cutoff;
@@ -108,7 +108,7 @@
       var verdict = e.excluded ? '<span class="chip off">Exclu : '+esc(e.why)+'</span>' : '<span class="chip '+e.status+'">'+(e.status==='ok'?'Suffisant':e.status==='limite'?'Limite':'Insuffisant')+'</span>';
       h+='<tr tabindex="0" data-id="'+esc(s.id)+'" class="'+cls+'"><td><b>'+esc(s.id)+'</b> <span class="unit">'+esc(s.fam)+(s.swir?' · 400–1700 nm':'')+'</span></td><td class="n num">'+n(s.w)+' × '+n(s.h)+'</td><td class="n num">'+n(s.p,2)+' µm</td><td>'+esc(s.fmt)+'</td><td>'+(s.sh==='global'?'Global':'Roulant')+'</td><td class="n num">'+n(e.ppd,1)+'<span class="bar" aria-hidden="true"><i style="width:'+pct+'%"></i></span></td><td class="n num">'+n(e.m,4)+'×'+(e.portrait?' ↻':'')+'</td><td>'+verdict+'</td>'+(inp.showPrice?'<td class="n num">'+priceCell(s,inp)+'</td>':'')+'</tr>';
     });
-    h+='</tbody></table></div>'+(inp.showPrice?'<p class="note">Chiffrage : prix catalogue hors taxes d\'une caméra monochrome USB3 de même résolution (Basler ace 2, revendeur américain, consulté le 8 nov. 2026), fourchette ±25 %. Marque, interface (GigE, 5GigE, CoaXPress), version couleur, volume et droits de douane changent le prix : à confirmer par devis. Le prix d\'un capteur seul n\'est pas public.</p>':'')+'<p class="note">↻ : capteur tourné de 90° pour mieux couvrir le champ. La barre atteint la moitié à la valeur exigée.</p></section>';
+    h+='</tbody></table></div>'+(inp.showPrice?'<p class="note">Chiffrage : prix indicatif hors taxes, en euros, d\'une caméra monochrome de même capteur : moyenne des prix publics de plusieurs fabricants de caméras industrielles (voir l\'infobulle). Interface, couleur, volume et remises changent le prix : à confirmer par devis.</p>':'')+'<p class="note">↻ : capteur tourné de 90° pour mieux couvrir le champ. La barre atteint la moitié à la valeur exigée.</p></section>';
 
     // spécification neutre
     var showBrand=$('showBrand').checked;
@@ -152,7 +152,7 @@
       +'<p class="note">'+esc(f.text)+'</p></div>';
     h += '<div><div class="k">Polarisation</div><div class="big">'+(L.pol.use?'Conseillée':'Inutile')+'</div>'+(L.pol.use?'<p class="note">'+esc(L.pol.text)+'</p>':'<p class="note">Aucun reflet ni matière transparente signalés. Cocher « Reflets gênants » si la surface brille.</p>')+'</div>';
     h += '</div>'+flagsHtml(L.flags.concat(L.notes.map(function(m){return {t:'info',m:m}})));
-    h += '<ul class="srcs">'+L.src.concat(inp.showPrice?['mvstore']:[]).map(function(k){var s=C.SRC[k]; return s?'<li><a href="'+s.u+'" target="_blank" rel="noopener noreferrer">'+esc(s.t)+'</a></li>':''}).join('')+'</ul>';
+    h += '<ul class="srcs">'+L.src.concat(inp.showPrice?['prix']:[]).map(function(k){var s=C.SRC[k]; return s?'<li><a href="'+s.u+'" target="_blank" rel="noopener noreferrer">'+esc(s.t)+'</a></li>':''}).join('')+'</ul>';
     h += '<p class="note">Le décalage vers le bleu suit λ = λ₀ √(1 − (sin θ ÷ n*)²) avec n* ≈ 2 supposé, une valeur indicative : la fiche du filtre donne la valeur exacte. Les seuils et valeurs de travail sont à valider par un essai.</p></section>';
 
     // détail

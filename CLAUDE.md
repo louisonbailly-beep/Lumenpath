@@ -14,4 +14,4 @@ Outil web pour intégrateurs, constructeurs de machines et utilisateurs finaux d
 - Le moteur de calcul reste indépendant de l'interface et testé.
 - Aucun mot de passe en clair ni envoyé par e-mail ; l'utilisateur le choisit après vérification du lien (24 h, usage unique).
 - Admin : 2FA obligatoire, journal d'audit.
-- Prix caméra : estimation ±25 %, source revendeurs Basler (USD), à signaler comme indicative.
+- Prix caméra : moyenne des prix publics HT de plusieurs fabricants, en euros (relevé dans `docs/prix-cameras.md`, `CAMERA_PRICES` dans core.js), à signaler comme indicative ; aucun nom de marque dans l'interface.

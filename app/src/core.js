@@ -14,15 +14,15 @@
 
   /* ---------- Sources citées dans l'interface ---------- */
   var SRC = {
-    basler: { t: 'Basler : sélection de l\'éclairage', u: 'https://www.baslerweb.com/en-us/learning/illumination-selection' },
-    edmundF: { t: 'Edmund Optics : filtres en vision industrielle', u: 'https://www.edmundoptics.co.kr/resources/application-notes/imaging/filtering-in-machine-vision/' },
-    edmundP: { t: 'Edmund Optics : polarisation de la lumière', u: 'https://www.edmundoptics.com.tw/resources/application-notes/illumination/successful-light-polarization-techniques/' },
-    andover: { t: 'Andover : filtres passe-bande, décalage angulaire', u: 'https://andovercorp.com/optical-bandpass-filters-fundamentals/' },
-    qmag: { t: 'Quality Magazine : éclairage et imagerie SWIR', u: 'https://www.qualitymag.com/articles/97669-the-power-of-swir-illumination-and-imaging' },
-    vdocUV: { t: 'Vision Doctor : éclairage UV', u: 'https://www.vision-doctor.com/en/lighting/uv-illumination.html' },
-    photonics: { t: 'Photonics : inspecter l\'acier chaud', u: 'https://photonics.com/Articles/Inspecting_hot_steel_in_a_new_light/a40630' },
-    mvstore: { t: 'Machine Vision Store : prix des Basler ace 2 (USD)', u: 'https://machinevisionstore.com/Catalog/bycategoryfilter?categoryId=1&pageSize=12&pageIndex=2&filterValues=0%2C-1%2CAll+Resolutions%2C-1%2C-1' },
-    framos: { t: 'FRAMOS : capteurs SWIR de Sony', u: 'https://framos.com/en/articles/introduction-to-sonys-swir-sensors-and-applications' }
+    basler: { t: 'Guide de sélection de l\'éclairage', u: 'https://www.baslerweb.com/en-us/learning/illumination-selection' },
+    edmundF: { t: 'Filtres en vision industrielle', u: 'https://www.edmundoptics.co.kr/resources/application-notes/imaging/filtering-in-machine-vision/' },
+    edmundP: { t: 'Polarisation de la lumière', u: 'https://www.edmundoptics.com.tw/resources/application-notes/illumination/successful-light-polarization-techniques/' },
+    andover: { t: 'Filtres passe-bande : décalage angulaire', u: 'https://andovercorp.com/optical-bandpass-filters-fundamentals/' },
+    qmag: { t: 'Éclairage et imagerie SWIR', u: 'https://www.qualitymag.com/articles/97669-the-power-of-swir-illumination-and-imaging' },
+    vdocUV: { t: 'Éclairage UV', u: 'https://www.vision-doctor.com/en/lighting/uv-illumination.html' },
+    photonics: { t: 'Inspection de l\'acier chaud', u: 'https://photonics.com/Articles/Inspecting_hot_steel_in_a_new_light/a40630' },
+    prix: { t: 'Relevé des prix de caméras', u: 'https://github.com/louisonbailly-beep/Lumenpath/blob/main/docs/prix-cameras.md' },
+    framos: { t: 'Capteurs SWIR', u: 'https://framos.com/en/articles/introduction-to-sonys-swir-sensors-and-applications' }
   };
 
   /* ---------- Base capteurs (pages Basler, LUCID, Atik, Sony, FRAMOS) ---------- */
@@ -563,7 +563,7 @@
       A.notes.push(tr('Ambiance maîtrisée : le filtre est optionnel. Il devient utile dès que la lumière du jour ou un éclairage d\'atelier entre dans le champ.'));
     }
     if (A.telecentric) A.notes.push(tr('Objectif télécentrique côté objet : les rayons arrivent presque parallèles à l\'axe, le décalage angulaire du filtre est négligeable.'));
-    else if (A.thetaDeg > 15) A.flags.push({ t: 'warn', m: tr('Angle de champ de {a}° : la formule de décalage est donnée pour 15° au plus (Andover). Élargir la bande, ou prendre un verre coloré, insensible à l\'angle mais à bandes plus larges.', { a: fmt(A.thetaDeg, 0) }) });
+    else if (A.thetaDeg > 15) A.flags.push({ t: 'warn', m: tr('Angle de champ de {a}° : la formule de décalage est donnée pour 15° au plus. Élargir la bande, ou prendre un verre coloré, insensible à l\'angle mais à bandes plus larges.', { a: fmt(A.thetaDeg, 0) }) });
     if (F.kind === 'bandpass' && F.bmin && lr.mode === 'band' && A.shift > 0.2 * fw) A.flags.push({ t: 'warn', m: tr('Le décalage de {sh} nm dépasse 20 % de votre plage de {fw} nm : en bord de champ, une partie de la plage sera coupée.', { sh: fmt(A.shift, 1), fw: fmt(fw, 0) }) });
     F.need = tr(F.need);
     A.filter = F;
@@ -583,28 +583,67 @@
   }
 
 
-  /* ---------- Chiffrage indicatif des caméras (prix catalogue USD, caméras mono USB3 Basler ace 2, revendeur US) ---------- */
-  var PRICE_POINTS = [
-    { w: 1920, h: 1200, sh: 'global', usd: 359 }, { w: 2600, h: 2160, sh: 'global', usd: 569 }, { w: 2448, h: 2048, sh: 'global', usd: 669 },
-    { w: 2840, h: 2840, sh: 'global', usd: 809 }, { w: 4200, h: 2160, sh: 'global', usd: 789 }, { w: 4096, h: 3000, sh: 'global', usd: 1209 },
-    { w: 5320, h: 3032, sh: 'global', usd: 1539 }, { w: 4504, h: 4504, sh: 'global', usd: 1939 }, { w: 5328, h: 4608, sh: 'global', usd: 2359 },
-    { w: 2592, h: 1944, sh: 'rolling', usd: 309 }, { w: 3840, h: 2160, sh: 'rolling', usd: 339 }
-  ];
-  var PRICE_SPREAD = 0.25;
-  function roundPrice(v) { return v < 1000 ? Math.round(v / 10) * 10 : Math.round(v / 50) * 50; }
+  /* ---------- Chiffrage indicatif des caméras ----------
+     Prix publics hors TVA, en euros, d'une caméra monochrome de même capteur (USB3 ou GigE ; 2,5 GigE ou 10 GigE
+     seulement quand aucun modèle USB3/GigE n'a de prix public), un prix par fabricant : le moins cher des deux capteurs
+     d'une paire (rapide / lent), relevé chez le fabricant ou, à défaut, chez un distributeur agréé.
+     Prix en dollars convertis au cours BCE du 27/11/2026 (1 € = 1,0957 USD).
+     Détail (fabricant, modèle, interface, source, date) : docs/prix-cameras.md. */
+  var PRICE_DATE = '2026-11-28';
+  var PRICE_MAKERS = 11; // fabricants distincts dans le relevé (au plus 11 par capteur)
+  var CAMERA_PRICES = {
+    'IMX174 / IMX249': [489, 367, 529, 560, 695, 848, 1615, 987, 911],
+    'IMX421 / IMX429': [429, 653, 760, 825, 1615, 1381],
+    'IMX420 / IMX428': [1962, 1898, 2265, 2860],
+    'IMX252 / IMX265': [609, 371, 517, 840, 670, 780, 906, 1245],
+    'IMX250 / IMX264': [909, 524, 801, 810, 1010, 825, 1538, 1615, 1105],
+    'IMX255 / IMX267': [1589, 1494, 1960, 1945, 1402, 3084, 2480, 1680, 2763, 2642],
+    'IMX253 / IMX304': [1969, 1127, 1843, 1600, 2415, 1628, 3652, 2915, 2055, 3749, 3599],
+    'IMX537 / IMX547': [619, 473, 675, 680, 765, 818],
+    'IMX536 / IMX546': [759, 636, 894, 900, 960, 1095],
+    'IMX535 / IMX545': [1139, 923, 1301, 1380, 1555, 1508],
+    'IMX532 / IMX542': [1459, 1117, 1396, 1570, 1840, 1988],
+    'IMX531 / IMX541': [1849, 1340, 1780, 1960, 2335, 2542],
+    'IMX530 / IMX540': [1899, 1409, 2031, 2300, 3115, 3112],
+    'IMX492': [3855],
+    'IMX455': [5113],
+    'IMX290 / IMX291': [585, 377],
+    'IMX296': [416],
+    'IMX273': [399, 240, 371, 360, 540, 579, 764, 535, 539],
+    'IMX392': [339, 384, 380, 545, 633, 920]
+  };
+  var PRICE_SPREAD = 0.25; // fourchette quand un seul fabricant publie un prix
+  function roundPrice(v) { return Math.round(v / 10) * 10; }
+  function priceStats(list) {
+    var sum = 0, lo = Infinity, hi = -Infinity;
+    list.forEach(function (v) { sum += v; if (v < lo) lo = v; if (v > hi) hi = v; });
+    return { mean: sum / list.length, lo: lo, hi: hi, n: list.length };
+  }
+  /* Prix indicatif : moyenne des fabricants pour ce capteur ; sinon interpolation selon les mégapixels entre capteurs
+     relevés chez au moins deux fabricants, même type d'obturateur ; sinon sur devis. */
   function estimatePrice(s) {
     if (s.swir) return { quote: true, why: tr('Caméra SWIR : prix non publics, demander un devis.') };
-    var mpx = s.w * s.h / 1e6, pts = PRICE_POINTS.filter(function (p) { return p.sh === s.sh; }).map(function (p) { return { m: p.w * p.h / 1e6, usd: p.usd }; }).sort(function (a, b) { return a.m - b.m; });
-    var mid = null, basis = '';
-    pts.forEach(function (p) { if (mid == null && Math.abs(p.m / mpx - 1) <= 0.03) { mid = p.usd; basis = tr('caméra de même résolution relevée'); } });
+    var own = CAMERA_PRICES[s.id];
+    if (own && own.length) {
+      var st = priceStats(own);
+      if (st.n > 1) return { eur: roundPrice(st.mean), lo: roundPrice(st.lo), hi: roundPrice(st.hi), n: st.n, basis: tr('moyenne des prix publics de {n} fabricants', { n: st.n }) };
+      return { eur: roundPrice(st.mean), lo: roundPrice(st.mean * (1 - PRICE_SPREAD)), hi: roundPrice(st.mean * (1 + PRICE_SPREAD)), n: 1, basis: tr('prix public d\'un seul fabricant, fourchette ±25 %') };
+    }
+    var mpx = s.w * s.h / 1e6, pts = [];
+    SENSORS.concat(IMX_EXTRA).forEach(function (o) {
+      var l = CAMERA_PRICES[o.id];
+      if (o.sh === s.sh && !o.swir && l && l.length > 1) pts.push({ m: o.w * o.h / 1e6, eur: priceStats(l).mean });
+    });
+    pts.sort(function (a, b) { return a.m - b.m; });
+    var mid = null;
+    pts.forEach(function (p) { if (mid == null && Math.abs(p.m / mpx - 1) <= 0.03) mid = p.eur; });
     if (mid == null) {
       for (var i = 0; i < pts.length - 1; i++) {
-        if (mpx > pts[i].m && mpx < pts[i + 1].m) { mid = pts[i].usd + (pts[i + 1].usd - pts[i].usd) * (mpx - pts[i].m) / (pts[i + 1].m - pts[i].m); basis = tr('interpolé entre deux caméras relevées'); }
+        if (mpx > pts[i].m && mpx < pts[i + 1].m) mid = pts[i].eur + (pts[i + 1].eur - pts[i].eur) * (mpx - pts[i].m) / (pts[i + 1].m - pts[i].m);
       }
     }
-    if (mid == null) return { quote: true, why: tr('Hors des prix relevés ({r}) : demander un devis.', { r: s.sh === 'rolling' ? tr('obturateur roulant au-delà de 8 Mpx') : tr('résolution hors plage') }) };
-    mid = roundPrice(mid);
-    return { usd: mid, lo: roundPrice(mid * (1 - PRICE_SPREAD)), hi: roundPrice(mid * (1 + PRICE_SPREAD)), basis: basis };
+    if (mid == null) return { quote: true, why: tr('Aucun prix public relevé pour ce capteur : demander un devis.') };
+    return { eur: roundPrice(mid), lo: roundPrice(mid * (1 - PRICE_SPREAD)), hi: roundPrice(mid * (1 + PRICE_SPREAD)), n: 0, basis: tr('estimé d\'après les capteurs relevés de résolution voisine, fourchette ±25 %') };
   }
 
   /* ---------- Montures d'objectif et références IMX hors base ---------- */
@@ -614,14 +653,14 @@
     { id: 'cs', label: 'CS', thread: 'filetage 1"-32 UN', flange: 12.526, diagStd: 16, diagExt: null, fr: [2.8, 50], ext: 'Allonges C/CS disponibles. Un objectif C se monte sur une caméra CS avec une bague de 5 mm ; l\'inverse est impossible.', note: 'Caméras compactes, capteurs jusqu\'à 1".' },
     { id: 'c', label: 'C', thread: 'filetage 1"-32 UN', flange: 17.526, diagStd: 16, diagExt: 22, fr: [4, 100], ext: 'Bagues allonge standard et lentilles additionnelles disponibles.', note: 'Monture la plus répandue. Au-delà de 1", il faut des objectifs C grand format (cercle d\'image jusqu\'à ≈ 22 mm environ).' },
     { id: 'tfl', label: 'TFL', thread: 'M35 × 0,75', flange: 17.526, diagStd: 27.9, diagExt: null, fr: [8, 75], ext: 'Allonges propres à cette monture.', note: 'Même tirage que la monture C, pour des capteurs jusqu\'à APS-C (27,9 mm).' },
-    { id: 'f', label: 'F (Nikon)', thread: 'baïonnette de 44 mm', flange: 46.5, diagStd: 43.3, diagExt: null, fr: [20, 200], ext: 'Bagues allonge et soufflets F disponibles. Pas de réglage du tirage.', note: 'Grands capteurs, plein format et caméras linéaires (cercle d\'image d\'au moins 43 mm).' },
+    { id: 'f', label: 'baïonnette F', thread: 'baïonnette de 44 mm', flange: 46.5, diagStd: 43.3, diagExt: null, fr: [20, 200], ext: 'Bagues allonge et soufflets F disponibles. Pas de réglage du tirage.', note: 'Grands capteurs, plein format et caméras linéaires (cercle d\'image d\'au moins 43 mm).' },
     { id: 'm42', label: 'M42 × 1', thread: 'M42 × 1', flange: 45.5, diagStd: 30, diagExt: null, fr: [20, 100], ext: 'Bagues allonge M42 courantes.', note: 'Grands capteurs et caméras linéaires. Tirage de 45,46 ou 45,5 mm selon le constructeur. Filetage incompatible avec le T2.' },
     { id: 't2', label: 'T-mount (T2)', thread: 'M42 × 0,75', flange: 55, diagStd: null, diagExt: null, fr: null, ext: 'Bagues et bagues-allonge T2 courantes.', note: 'Capteurs plus grands et haute résolution ; tirage de 55 mm. Le cercle d\'image dépend de l\'objectif.' },
     { id: 'm58', label: 'M58 × 0,75', thread: 'M58 × 0,75', flange: null, diagStd: null, diagExt: null, fr: null, ext: 'Adaptateurs M58 vers M72 courants.', note: 'Caméras linéaires et très grands capteurs. Tirage propre à chaque fabricant : à confirmer.' },
     { id: 'm72', label: 'M72 × 0,75', thread: 'M72 × 0,75', flange: null, diagStd: null, diagExt: null, fr: null, ext: 'Adaptateurs M72 vers M58 courants.', note: 'Caméras linéaires 8k à 16k et très grands capteurs. Tirage propre à chaque fabricant : à confirmer.' },
-    { id: 'ef', label: 'Canon EF', thread: 'baïonnette', flange: 44, diagStd: 43.3, diagExt: null, fr: [14, 200], ext: 'Bagues allonge EF disponibles.', note: 'Objectifs photo grand public, cercle d\'image plein format.' },
-    { id: 'e', label: 'Sony E', thread: 'baïonnette', flange: 18, diagStd: 43.3, diagExt: null, fr: [10, 200], ext: 'Allonges E disponibles.', note: 'Caméras compactes plein format et APS-C, objectifs photo.' },
-    { id: 'z', label: 'Nikon Z', thread: 'baïonnette', flange: 16, diagStd: 43.3, diagExt: null, fr: [14, 200], ext: 'Adaptateurs disponibles.', note: 'Tirage court, nombreuses bagues d\'adaptation (dont F).' },
+    { id: 'ef', label: 'baïonnette EF', thread: 'baïonnette', flange: 44, diagStd: 43.3, diagExt: null, fr: [14, 200], ext: 'Bagues allonge EF disponibles.', note: 'Objectifs photo grand public, cercle d\'image plein format.' },
+    { id: 'e', label: 'baïonnette E', thread: 'baïonnette', flange: 18, diagStd: 43.3, diagExt: null, fr: [10, 200], ext: 'Allonges E disponibles.', note: 'Caméras compactes plein format et APS-C, objectifs photo.' },
+    { id: 'z', label: 'baïonnette Z', thread: 'baïonnette', flange: 16, diagStd: 43.3, diagExt: null, fr: [14, 200], ext: 'Adaptateurs disponibles.', note: 'Tirage court, nombreuses bagues d\'adaptation (dont F).' },
     { id: 'mft', label: 'Micro 4/3', thread: 'baïonnette', flange: 19.25, diagStd: 21.6, diagExt: null, fr: [7, 300], ext: 'Bagues allonge MFT disponibles.', note: 'Capteurs jusqu\'au format 4/3 (21,6 mm de diagonale).' },
     { id: 'other', label: 'Autre ou sur mesure', thread: 'à préciser', flange: null, diagStd: null, diagExt: null, fr: null, ext: 'À définir avec le fabricant de la caméra.', note: 'Donner le tirage et le cercle d\'image à l\'objectif demandé.' }
   ];
@@ -1011,7 +1050,7 @@
   }
 
   var api = {
-    SRC: SRC, PRICE_POINTS: PRICE_POINTS, estimatePrice: estimatePrice, SENSORS: SENSORS, MATERIALS: MATERIALS, COLOR_RULE: COLOR_RULE, DEMO_CATALOG: DEMO_CATALOG, CSV_TEMPLATE: CSV_TEMPLATE,
+    SRC: SRC, CAMERA_PRICES: CAMERA_PRICES, PRICE_DATE: PRICE_DATE, PRICE_MAKERS: PRICE_MAKERS, estimatePrice: estimatePrice, SENSORS: SENSORS, MATERIALS: MATERIALS, COLOR_RULE: COLOR_RULE, DEMO_CATALOG: DEMO_CATALOG, CSV_TEMPLATE: CSV_TEMPLATE,
     KIND_LABEL: KIND_LABEL, MACRO_M: MACRO_M, TELE_MAX_FOV: TELE_MAX_FOV,
     dims: dims, nyquist: nyquist, cutoff: cutoff, mtfDiff: mtfDiff, xForMtf: xForMtf,
     focalFor: focalFor, magAt: magAt, dof: dof, blueShift: blueShift,
