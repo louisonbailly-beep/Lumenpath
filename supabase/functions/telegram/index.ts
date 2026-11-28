@@ -59,7 +59,8 @@ function card(title: string, body: string[], foot?: string) {
 }
 const MENU: Btn[][] = [
   [{ text: "📊 Statistiques", callback_data: "stats" }, { text: "👥 Inscriptions", callback_data: "users" }],
-  [{ text: "📜 Journal d'audit", callback_data: "audit" }, { text: "🔭 Calcul optique", callback_data: "calchelp" }],
+  [{ text: "📨 Demandes de projet", callback_data: "reqs" }, { text: "📜 Journal d'audit", callback_data: "audit" }],
+  [{ text: "🔭 Calcul optique", callback_data: "calchelp" }],
   [{ text: "🌐 Ouvrir Vision Path", url: SITE }],
 ];
 const HELLO = card("🤖 Gérard · Vision Path", ["Bonjour ! Que voulez-vous voir ?"], "Les actions qui modifient un compte demandent toujours une confirmation.");
@@ -70,6 +71,7 @@ const ACTION: Record<string, string> = {
   compte_active: "✅ Compte activé", mot_de_passe_reinitialise: "🔁 Mot de passe réinitialisé", projet_enregistre: "💾 Projet enregistré",
   projet_supprime: "🗑 Projet supprimé", accord_donne: "🤝 Accord donné", accord_retire: "↩︎ Accord retiré", profil_modifie: "✏️ Profil modifié",
   deconnexion: "Déconnexion", deconnexion_inactivite: "⏱ Déconnexion admin (inactivité)",
+  demande_projet: "📨 Demande de projet", demande_statut: "🗂 Statut de demande modifié",
 };
 // Événements qui déclenchent une alerte (les autres restent dans le journal)
 const ALERT = new Set(["connexion_admin", "connexion_admin_refusee", "compte_active", "projet_enregistre", "accord_donne", "accord_retire", "mot_de_passe_reinitialise"]);
@@ -146,14 +148,60 @@ async function auditScreen(): Promise<[string, Btn[][]]> {
   return [card("📜 Journal d'audit", [lines.join("\n") || "Vide pour l'instant."], "12 derniers événements"), [[{ text: "🔄 Actualiser", callback_data: "audit" }, ...BACK]]];
 }
 
+// ---------- Demandes de projet ----------
+const RSTAT: Record<string, string> = { nouvelle: "🆕 nouvelle", en_cours: "⏳ en cours", devis_envoye: "📄 devis envoyé", close: "✔️ close" };
+const RCODE: Record<string, string> = { nv: "nouvelle", ec: "en_cours", de: "devis_envoye", cl: "close" };
+const SERV: Record<string, string> = { conseil: "conseil uniquement", sourcing: "sourcing des composants", integration: "sourcing et aide à l'intégration" };
+function reqTitle(r: any) { const p = r.project || {}; return p.name || p.nom || p.application || "Projet sans nom"; }
+async function reqsScreen(): Promise<[string, Btn[][]]> {
+  const { data } = await sb.from("project_requests").select("id,status,created_at,project,contact,sourcing").order("created_at", { ascending: false }).limit(8);
+  const rows = (data ?? []).map((r) => [{ text: `${RSTAT[r.status]?.split(" ")[0] ?? ""} ${reqTitle(r)} · ${(r.contact || {}).societe ?? ""}`.slice(0, 60), callback_data: `r:${r.id}` }]);
+  return [card("📨 Demandes de projet", [rows.length ? "Touchez une demande pour l'ouvrir." : "Aucune demande pour l'instant."], "8 dernières demandes"), [...rows, BACK]];
+}
+async function reqScreen(id: string): Promise<[string, Btn[][]]> {
+  const { data: r } = await sb.from("project_requests").select("*").eq("id", id).maybeSingle();
+  if (!r) return ["Demande introuvable.", [BACK]];
+  const c = r.contact || {}, p = r.project || {}, so = r.sourcing;
+  const comps = so && Array.isArray(so.components) ? so.components.join(", ") : "";
+  const text = card(`📨 ${esc(reqTitle(r))}`, [
+    `👤 <b>${esc([c.prenom, c.nom].filter(Boolean).join(" "))}</b> · ${esc(c.societe ?? "")}${c.fonction ? ` · ${esc(c.fonction)}` : ""}\n✉️ ${esc(c.email ?? "?")}${c.telephone ? `\n📞 ${esc(c.telephone)}` : ""}${c.pays ? `\n🌍 ${esc(c.pays)}` : ""}`,
+    table([
+      ["Statut", RSTAT[r.status] ?? r.status],
+      ["Application", String(p.application ?? "—")],
+      ["Postes", String(p.postes ?? p.stations ?? "—")],
+      ["Échéance", String(p.echeance ?? p.deadline ?? "—")],
+      ["Budget", String(p.budget ?? "—")],
+      ["Sourcing", so ? (SERV[so.level] ?? so.level ?? "oui") : "non"],
+    ]),
+    p.description ? `<i>${esc(String(p.description).slice(0, 700))}</i>` : "",
+    comps ? `🧩 ${esc(comps)}` : "",
+  ], `Reçue le ${when(r.created_at)}`);
+  const st: Btn[] = [];
+  if (r.status !== "en_cours") st.push({ text: "⏳ En cours", callback_data: `ask:rs.ec:${id}` });
+  if (r.status !== "devis_envoye") st.push({ text: "📄 Devis envoyé", callback_data: `ask:rs.de:${id}` });
+  if (r.status !== "close") st.push({ text: "✔️ Close", callback_data: `ask:rs.cl:${id}` });
+  return [text, [st, [{ text: "📨 Demandes", callback_data: "reqs" }, ...BACK]]];
+}
+
 // ---------- Actions avec confirmation ----------
 const ASK: Record<string, string> = {
   ed: "donner le rôle <b>éditeur du catalogue</b> à",
   us: "repasser en <b>utilisateur</b>",
   bn: "<b>bloquer</b> le compte de",
   ub: "<b>débloquer</b> le compte de",
+  "rs.ec": "passer <b>en cours</b> la demande de",
+  "rs.de": "marquer <b>devis envoyé</b> la demande de",
+  "rs.cl": "<b>clore</b> la demande de",
 };
 async function perform(op: string, id: string): Promise<string> {
+  if (op.startsWith("rs.")) {
+    const status = RCODE[op.slice(3)];
+    if (!status) return "Action inconnue.";
+    const { error } = await sb.from("project_requests").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
+    if (error) return "❌ " + esc(error.message);
+    await audit("demande_statut", { id, status, via: "telegram" });
+    return `✅ Statut : ${RSTAT[status]}.`;
+  }
   if (op === "ed" || op === "us") {
     const role = op === "ed" ? "editeur_catalogue" : "utilisateur";
     const { error } = await sb.from("profiles").update({ role }).eq("id", id).neq("role", "admin");
@@ -212,6 +260,11 @@ async function alert(body: any) {
     return send(card("🆕 Nouvelle inscription", [`<b>${esc(u.prenom)} ${esc(u.nom)}</b>\n🏢 ${esc(u.societe)} · ${esc(u.departement)}`], "En attente de la confirmation de l'adresse e-mail."),
       [[{ text: "👤 Voir la fiche", callback_data: `u:${u.id}` }, { text: "⛔ Bloquer", callback_data: `ask:bn:${u.id}` }]]);
   }
+  if (body.kind === "request") {
+    const r = body.row, c = r.contact || {}, p = r.project || {}, so = r.sourcing;
+    return send(card("📨 Nouvelle demande de projet", [`<b>${esc(reqTitle(r))}</b>\n👤 ${esc([c.prenom, c.nom].filter(Boolean).join(" "))} · ${esc(c.societe ?? "")}`, table([["Application", String(p.application ?? "—")], ["Postes", String(p.postes ?? p.stations ?? "—")], ["Sourcing", so ? (SERV[so.level] ?? "oui") : "non"]])], "À traiter dans le tableau de bord ou ici."),
+      [[{ text: "📋 Ouvrir la demande", callback_data: `r:${r.id}` }, { text: "📨 Demandes", callback_data: "reqs" }]]);
+  }
   if (body.kind === "audit") {
     const a = body.row;
     if (!ALERT.has(a.action)) return;
@@ -254,17 +307,22 @@ Deno.serve(async (req) => {
       else if (d === "stats") { text = await statsText(); rows = [[{ text: "🔄 Actualiser", callback_data: "stats" }, ...BACK]]; }
       else if (d === "users") [text, rows] = await usersScreen();
       else if (d === "audit") [text, rows] = await auditScreen();
+      else if (d === "reqs") [text, rows] = await reqsScreen();
+      else if (d.startsWith("r:")) [text, rows] = await reqScreen(d.slice(2));
       else if (d === "calchelp") { text = calcHelp(); rows = [BACK]; }
       else if (d.startsWith("c:")) [text, rows] = await calc(d.slice(2));
       else if (d.startsWith("u:")) [text, rows] = await userScreen(d.slice(2));
       else if (d.startsWith("ask:")) {
         const [, op, id] = d.split(":");
-        text = card("⚠️ Confirmation requise", [`Vous allez ${ASK[op]} <b>${esc(await name(id))}</b>.`], "Rien ne change tant que vous n'avez pas confirmé.");
-        rows = [[{ text: "✅ Confirmer", callback_data: `do:${op}:${id}` }, { text: "✖ Annuler", callback_data: `u:${id}` }]];
+        const isReq = op.startsWith("rs.");
+        let who = "";
+        if (isReq) { const { data: rq } = await sb.from("project_requests").select("contact,project").eq("id", id).maybeSingle(); who = rq ? `${reqTitle(rq)} · ${(rq.contact || {}).societe ?? ""}` : "?"; } else who = await name(id);
+        text = card("⚠️ Confirmation requise", [`Vous allez ${ASK[op]} <b>${esc(who)}</b>.`], "Rien ne change tant que vous n'avez pas confirmé.");
+        rows = [[{ text: "✅ Confirmer", callback_data: `do:${op}:${id}` }, { text: "✖ Annuler", callback_data: isReq ? `r:${id}` : `u:${id}` }]];
       } else if (d.startsWith("do:")) {
         const [, op, id] = d.split(":");
         note = await perform(op, id);
-        const [t2, r2] = await userScreen(id);
+        const [t2, r2] = op.startsWith("rs.") ? await reqScreen(id) : await userScreen(id);
         text = note + "\n\n" + t2; rows = r2;
       }
       await tg("answerCallbackQuery", { callback_query_id: cb.id, text: note ? note.replace(/<[^>]+>/g, "").slice(0, 190) : undefined });
