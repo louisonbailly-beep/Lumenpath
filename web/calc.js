@@ -7,7 +7,7 @@
   function num(id){ return parseFloat($(id).value); }
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
-  var FIELDS = ['fovH','fovV','wd','depth','defect','k','color','globalOnly','speed','exposure','nom','coc','task','backlight','material','tcolor','lamCons','lamC','lamFwhm','lamMin','lamMax','ambient','showPrice','cur','rate','glare','useDemo','showBrand','envOn','envExpo','envTmin','envTmax','envHumid','envVib','envShock','envFood','envAtex','envSpL','envSpW','envSpH'];
+  var FIELDS = ['app','appDesc','fovH','fovV','wd','depth','defect','k','color','globalOnly','speed','exposure','nom','coc','task','backlight','material','tcolor','lamCons','lamC','lamFwhm','lamMin','lamMax','ambient','showPrice','cur','rate','glare','useDemo','showBrand','envOn','envExpo','envTmin','envTmax','envHumid','envVib','envShock','envFood','envAtex','envSpL','envSpW','envSpH'];
   var ENV_DEF={envOn:false,envExpo:'sec',envTmin:'10',envTmax:'35',envHumid:false,envVib:'aucune',envShock:'aucun',envFood:false,envAtex:false,envSpL:'',envSpW:'',envSpH:''};
   function readInputs(){
     return { fovH:num('fovH'), fovV:num('fovV'), wd:num('wd'), depth:num('depth')||0, defect:num('defect'), k:num('k'),
@@ -27,12 +27,49 @@
     Object.keys(o).forEach(function(k){ var el=$(k); if(!el) return; if(el.type==='checkbox') el.checked=!!o[k]; else el.value=o[k]; });
     syncTask();
   }
+  /* Exemples d'applications : chaque réglage part d'une base neutre, puis précise la scène */
+  var BASE = {depth:5,k:3,speed:0,exposure:200,nom:5.6,task:'detection',backlight:false,material:'general',lamCons:'auto',ambient:'maitrisee',glare:false,color:false};
   var PRESETS = {
-    aspect:{fovH:100,fovV:80,wd:300,depth:5,defect:200,k:3,speed:0,exposure:200,nom:5.6,task:'detection',backlight:false,material:'general',lamCons:'auto',ambient:'maitrisee',glare:false},
-    cote:{fovH:50,fovV:40,wd:250,depth:2,defect:50,k:4,speed:0,exposure:300,nom:5.6,task:'mesure',backlight:true,material:'metal',lamCons:'auto',ambient:'maitrisee',glare:false},
-    code:{fovH:30,fovV:24,wd:150,depth:3,defect:100,k:3,speed:300,exposure:50,nom:4,task:'detection',backlight:false,material:'color',tcolor:'rouge',lamCons:'auto',ambient:'forte',glare:false},
-    colle:{fovH:60,fovV:45,wd:200,depth:3,defect:300,k:3,speed:0,exposure:500,nom:4,task:'detection',backlight:false,material:'fluo',lamCons:'source',lamC:365,lamFwhm:15,ambient:'forte',glare:false}
+    // Mesure
+    cote:{fovH:50,fovV:40,wd:250,depth:2,defect:50,k:4,exposure:300,task:'mesure',backlight:true,material:'metal'},
+    profil:{fovH:40,fovV:30,wd:200,depth:1,defect:80,k:4,task:'mesure',backlight:true,material:'metal'},
+    trous:{fovH:120,fovV:90,wd:350,depth:2,defect:150,k:4,task:'mesure',material:'metal',glare:true},
+    precision:{fovH:12,fovV:9,wd:110,depth:0.5,defect:10,k:4,nom:8,task:'mesure',backlight:true},
+    // Aspect et défauts
+    aspect:{fovH:100,fovV:80,wd:300,depth:5,defect:200},
+    rayures:{fovH:80,fovV:60,wd:300,depth:3,defect:100,material:'metal',glare:true},
+    pcb:{fovH:60,fovV:45,wd:200,depth:2,defect:80,material:'pcb'},
+    colle:{fovH:60,fovV:45,wd:200,depth:3,defect:300,exposure:500,nom:4,material:'fluo',lamCons:'source',lamC:365,lamFwhm:15,ambient:'forte'},
+    verre:{fovH:150,fovV:110,wd:400,depth:10,defect:300,backlight:true,material:'glass'},
+    bande:{fovH:400,fovV:100,wd:600,depth:2,defect:500,speed:1000,exposure:30},
+    chaud:{fovH:300,fovV:220,wd:800,depth:20,defect:1000,speed:200,exposure:100,material:'hot',ambient:'forte'},
+    // Lecture et identification
+    code:{fovH:30,fovV:24,wd:150,depth:3,defect:100,speed:300,exposure:50,nom:4,material:'color',tcolor:'rouge',ambient:'forte'},
+    barres:{fovH:200,fovV:150,wd:500,depth:50,defect:250,speed:1500,exposure:40,ambient:'forte'},
+    ocr:{fovH:50,fovV:35,wd:200,depth:3,defect:150,k:4,speed:500,exposure:50},
+    etiquette:{fovH:150,fovV:110,wd:400,depth:5,defect:500,speed:800,exposure:60,material:'color',tcolor:'rouge'},
+    // Présence, comptage et tri
+    presence:{fovH:120,fovV:90,wd:350,depth:10,defect:1000,speed:300,exposure:100},
+    assemblage:{fovH:150,fovV:110,wd:400,depth:15,defect:500,color:true},
+    comptage:{fovH:300,fovV:220,wd:700,depth:20,defect:2000,speed:500,exposure:80,backlight:true},
+    couleur:{fovH:200,fovV:150,wd:500,depth:20,defect:1000,speed:800,exposure:60,color:true},
+    forme:{fovH:250,fovV:180,wd:600,depth:15,defect:1000,k:4,speed:600,exposure:60,task:'mesure',backlight:true},
+    // Robotique
+    vrac:{fovH:400,fovV:300,wd:1000,depth:150,defect:1000,task:'mesure'},
+    pick:{fovH:300,fovV:220,wd:700,depth:10,defect:1000,speed:500,exposure:60,task:'mesure'},
+    // Infrarouge et ultraviolet
+    niveau:{fovH:100,fovV:80,wd:300,depth:10,defect:1000,speed:300,exposure:100,material:'water'},
+    silicium:{fovH:60,fovV:60,wd:250,depth:1,defect:150,material:'silicon'},
+    corps:{fovH:300,fovV:200,wd:600,depth:20,defect:2000,speed:300,exposure:100,material:'powder'},
+    fruits:{fovH:400,fovV:300,wd:800,depth:60,defect:3000,speed:500,exposure:100,material:'fruit'},
+    plastiques:{fovH:400,fovV:300,wd:800,depth:50,defect:5000,speed:1000,exposure:80,material:'plastic'}
   };
+  function appLabel(){
+    var a=$('app').value, d=$('appDesc').value.trim();
+    if(a==='autre') return d;
+    var b=a&&document.querySelector('#form [data-p="'+a+'"]');
+    return b?b.textContent.trim():'';
+  }
   function buildMaterials(){
     var g='', h='', v=$('material').value;
     C.MATERIALS.forEach(function(m){ if(m.grp!==g){ if(g) h+='</optgroup>'; h+='<optgroup label="'+esc(t(m.grp))+'">'; g=m.grp; } h+='<option value="'+m.id+'">'+esc(t(m.label))+'</option>'; });
@@ -134,6 +171,7 @@
 
     // texte de spécification
     var spec = [
+      appLabel()?t('Application : {a}',{a:appLabel()}):'',
       t('Inspection : {task}, champ {h} × {v} mm à {wd} mm, variation de hauteur {d} mm',{task:inp.task==='mesure'?t('mesure'):t('détection'),h:n(inp.fovH),v:n(inp.fovV),wd:n(inp.wd),d:n(inp.depth)}),
       t('Plus petit défaut : {d} µm sur {k} pixels ({p} µm par pixel côté objet)',{d:n(inp.defect),k:n(req.kEff),p:n(pixTarget,1)}),
       t('Capteur : {id}, {w} × {h} px, pixel {p} µm, {fmt}',{id:ev.sensor.id,w:ev.sensor.w,h:ev.sensor.h,p:n(ev.sensor.p,2),fmt:t(ev.sensor.fmt)}),
@@ -143,8 +181,8 @@
       t('Cercle d\'image : ≥ {c} mm (≈ {i}")',{c:n(sp.circleMin,1),i:n(sp.inch,2)}),
       t('Ouverture : f/{n} (f/{e} effectif), diffraction : f/{m} au plus',{n:n(inp.nom,1),e:n(sp.nEff,1),m:n(sp.win.nMax,1)}),
       t('Lumière : {l} nm ({from}), filtre {f}',{l:n(L.lam),from:t(L.from),f:L.filter.name})+(L.pol.use?t(', polarisation conseillée'):'')
-    ].join('\n');
-    last = { inputs: snapshot(), spec: spec, summary: { capteur: ev.sensor.id, statut: st, type: lt.label, focale: sp.f||null, grandissement: sp.m, resolution_lpmm: sp.nuK, cercle_mm: sp.circleMin, lambda_nm: L.lam }, title: title.replace(/&[^;]+;/g,'') };
+    ].filter(Boolean).join('\n');
+    last = { inputs: snapshot(), spec: spec, summary: { application: appLabel()||null, capteur: ev.sensor.id, statut: st, type: lt.label, focale: sp.f||null, grandissement: sp.m, resolution_lpmm: sp.nuK, cercle_mm: sp.circleMin, lambda_nm: L.lam }, title: (appLabel() ? appLabel().slice(0,60)+' · ' : '') + title.replace(/&[^;]+;/g,'') };
     if(E){ last.spec += '\n\n'+E.spec; last.summary.environnement = E.summary; }
 
     var ratio = ev.ppd/ev.kEff;
@@ -276,13 +314,17 @@
     render();
   }
   function clearPreset(){ [].forEach.call(document.querySelectorAll('[data-p]'),function(b){b.classList.remove('on')}); }
-  document.addEventListener('input', function(e){ if(e.target.closest && e.target.closest('#form') && e.target.id!=='csvText' && e.target.id!=='csvFile'){ clearPreset(); render(); } });
+  document.addEventListener('input', function(e){ if(e.target.closest && e.target.closest('#form') && e.target.id!=='csvText' && e.target.id!=='csvFile'){ if(e.target.id!=='appDesc') clearPreset(); render(); } });
   document.addEventListener('change', function(e){
     if(e.target.id==='csvFile' && e.target.files && e.target.files[0]){ var fr=new FileReader(); fr.onload=function(){ $('csvText').value=String(fr.result); loadCsv(String(fr.result)); }; fr.readAsText(e.target.files[0]); }
   });
   document.addEventListener('click', function(e){
     if(!e.target.closest) return;
-    var p=e.target.closest('[data-p]'); if(p){ apply(PRESETS[p.dataset.p]); clearPreset(); p.classList.add('on'); picked=false; animNext=true; render(); return; }
+    var p=e.target.closest('[data-p]'); if(p){
+      var k=p.dataset.p; $('app').value=k; clearPreset(); p.classList.add('on');
+      $('appDescW').classList.toggle('hidden', k!=='autre');
+      if(k==='autre'){ $('appDesc').focus(); render(); return; }
+      apply(Object.assign({}, BASE, PRESETS[k])); picked=false; animNext=true; render(); return; }
     var tk=e.target.closest('[data-task]'); if(tk){ $('task').value=tk.dataset.task; syncTask(); clearPreset(); render(); return; }
     if(e.target.id==='csvLoad'){ loadCsv($('csvText').value); return; }
     if(e.target.id==='csvTpl'){ $('csvText').value=C.CSV_TEMPLATE; setMsg(t('Modèle collé : remplacez par vos lignes puis chargez.')); return; }
@@ -296,7 +338,7 @@
   });
   window.LumenCalc = {
     state: function(){ return last; },
-    load: function(o){ apply(Object.assign({}, ENV_DEF, o)); clearPreset(); if(o._sensor){ sel=o._sensor; picked=true; } else picked=false; render(); },
+    load: function(o){ apply(Object.assign({app:'',appDesc:''}, ENV_DEF, o)); clearPreset(); $('appDescW').classList.toggle('hidden', $('app').value!=='autre'); var pb=$('app').value&&document.querySelector('#form [data-p="'+$('app').value+'"]'); if(pb) pb.classList.add('on'); if(o._sensor){ sel=o._sensor; picked=true; } else picked=false; render(); },
     /* changement de langue : listes construites en JS, puis résultats */
     rerender: function(){ buildMaterials(); render(); }
   };
