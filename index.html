@@ -253,7 +253,7 @@
     <div class="brand" style="font-size:17px;padding:0 8px"><svg width="28" height="21" aria-hidden="true"><use href="#logo"/></svg><span>vision<span class="light">path</span></span><span class="badge" style="font-size:10px;padding:2px 6px">ADMIN</span></div>
     <nav aria-label="Administration">
       <a href="#/admin/tableau" class="on">Utilisateurs</a>
-      <a class="soon">Demandes d'accès</a>
+      <a href="#/admin/tableau" data-scroll="admReqCard">Demandes de projet<span class="cnt" id="admReqNav" hidden></span></a>
       <a class="soon">Catalogue d'objectifs</a>
       <a class="soon">Capteurs et prix</a>
       <a href="#/admin/tableau" data-scroll="admAuditCard">Journal d'audit</a>
@@ -277,6 +277,18 @@
     <section class="card" style="overflow:hidden">
       <div class="scroll"><table class="t"><thead><tr><th>Utilisateur</th><th>Société</th><th>Département</th><th>Rôle</th><th>Accords</th><th>Inscription</th></tr></thead><tbody id="admRows"><tr><td colspan="6" class="muted">Chargement…</td></tr></tbody></table></div>
     </section>
+    <section class="adm-rq" id="admReqCard" aria-labelledby="admReqH">
+      <div class="head2"><h2 id="admReqH">Demandes de projet</h2><p class="muted">Envoyées depuis l'onglet Composants. Ouvrez une ligne pour voir le détail et changer le statut.</p></div>
+      <div class="card stats">
+        <div><span class="cap" style="font-size:11px">Nouvelles demandes</span><b id="stRqNew">–</b></div>
+        <div><span class="cap" style="font-size:11px">En cours</span><b id="stRqCur">–</b></div>
+        <div><span class="cap" style="font-size:11px">Devis envoyés</span><b id="stRqQuote">–</b></div>
+        <div><span class="cap" style="font-size:11px">Avec sourcing</span><b id="stRqSrc">–</b></div>
+      </div>
+      <div class="card" style="overflow:hidden">
+        <div class="scroll"><table class="t cards adm-rq-t"><thead><tr><th>Date</th><th>Client</th><th>Projet</th><th>Application</th><th>Sourcing</th><th>Postes</th><th>Échéance</th><th>Statut</th></tr></thead><tbody id="admReqRows"><tr><td colspan="8" class="muted">Chargement…</td></tr></tbody></table></div>
+      </div>
+    </section>
     <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px">
       <div class="card pad" style="display:flex;flex-direction:column;gap:12px">
         <span style="font-weight:500">Rôles</span>
@@ -298,7 +310,7 @@
 <div data-view="app" hidden>
   <header class="app-head">
     <a class="brand" href="#/"><svg width="28" height="21" aria-hidden="true"><use href="#logo"/></svg><span>vision<span class="light">path</span></span></a>
-    <nav class="tabs" aria-label="Outils"><a href="#/calculateur" data-tab="calculateur"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>Calculateur complet</a><a href="#/optique" data-tab="optique"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><ellipse cx="12" cy="12" rx="3.5" ry="8.5"/><path d="M2 8l7 1M2 16l7-1M15 9l7 3-7 3"/></svg>Optique conseillée</a><a href="#/compte" data-tab="compte"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.5 4-5 7-5s5.8 1.5 7 5"/></svg>Mon compte</a></nav>
+    <nav class="tabs" aria-label="Outils"><a href="#/calculateur" data-tab="calculateur"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>Calculateur complet</a><a href="#/optique" data-tab="optique"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><ellipse cx="12" cy="12" rx="3.5" ry="8.5"/><path d="M2 8l7 1M2 16l7-1M15 9l7 3-7 3"/></svg>Optique conseillée</a><a href="#/composants" data-tab="composants"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Composants</a><a href="#/compte" data-tab="compte"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.5 4-5 7-5s5.8 1.5 7 5"/></svg>Mon compte</a></nav>
     <div class="lang" role="group" aria-label="Langue"><button type="button" data-lang="fr" lang="fr" title="Français" aria-pressed="true">FR</button><button type="button" data-lang="en" lang="en" title="English" aria-pressed="false">EN</button><button type="button" data-lang="de" lang="de" title="Deutsch" aria-pressed="false">DE</button></div>
     <div class="user"><div class="lang" role="group" aria-label="Langue"><button type="button" data-lang="fr" lang="fr" title="Français" aria-pressed="true">FR</button><button type="button" data-lang="en" lang="en" title="English" aria-pressed="false">EN</button><button type="button" data-lang="de" lang="de" title="Deutsch" aria-pressed="false">DE</button></div><a class="name" href="#/compte" id="whoTxt"></a><button class="btn sm" type="button" data-logout>Se déconnecter</button></div>
   </header>
@@ -462,6 +474,90 @@
     <div class="results" id="oOut" aria-live="polite"></div>
   </div>
 
+  <!-- ---------- Composants et projet ---------- -->
+  <div class="page rq" data-tab-view="composants" hidden>
+    <div class="head2"><span class="cap">Composants</span><h1>Composants et projet</h1><p class="muted rq-lead">Décrivez votre projet de vision : nous sourçons les composants nécessaires et vous conseillons.</p></div>
+    <form id="rqForm" class="rq-form" novalidate autocomplete="on" onsubmit="return false">
+      <p class="muted rq-hint"><span class="req" aria-hidden="true">*</span> Champ obligatoire</p>
+
+      <section class="card" aria-labelledby="rqH1">
+        <div class="ch"><h2 id="rqH1">Vos coordonnées</h2><span>Pour cette demande uniquement : votre profil n'est pas modifié.</span></div>
+        <div class="pad rq-grid">
+          <div class="fld"><label for="rq_prenom">Prénom <span class="req" aria-hidden="true">*</span></label><input id="rq_prenom" type="text" autocomplete="given-name" required aria-describedby="e_rq_prenom"><span class="err" id="e_rq_prenom"></span></div>
+          <div class="fld"><label for="rq_nom">Nom <span class="req" aria-hidden="true">*</span></label><input id="rq_nom" type="text" autocomplete="family-name" required aria-describedby="e_rq_nom"><span class="err" id="e_rq_nom"></span></div>
+          <div class="fld"><label for="rq_societe">Société <span class="req" aria-hidden="true">*</span></label><input id="rq_societe" type="text" autocomplete="organization" required aria-describedby="e_rq_societe"><span class="err" id="e_rq_societe"></span></div>
+          <div class="fld"><label for="rq_fonction">Fonction ou département</label><input id="rq_fonction" type="text" autocomplete="organization-title"></div>
+          <div class="fld"><label for="rq_email">Adresse e-mail <span class="req" aria-hidden="true">*</span></label><input id="rq_email" type="email" autocomplete="email" required readonly aria-describedby="rq_emailHint e_rq_email"><small class="muted" id="rq_emailHint">Celle de votre compte.</small><span class="err" id="e_rq_email"></span></div>
+          <div class="fld"><label for="rq_tel">Téléphone</label><input id="rq_tel" type="tel" autocomplete="tel" placeholder="+33 1 23 45 67 89" aria-describedby="e_rq_tel"><span class="err" id="e_rq_tel"></span></div>
+          <div class="fld"><label for="rq_pays">Pays</label><input id="rq_pays" type="text" autocomplete="country-name" placeholder="France"></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="rqH2">
+        <div class="ch"><h2 id="rqH2">Votre projet</h2><span>Le poste ou le projet de vision à déployer</span></div>
+        <div class="pad rq-grid">
+          <div class="fld full"><label for="rq_name">Nom du projet <span class="req" aria-hidden="true">*</span></label><input id="rq_name" type="text" maxlength="120" required placeholder="Par exemple : contrôle des bouchons, ligne 2" aria-describedby="e_rq_name"><span class="err" id="e_rq_name"></span></div>
+          <div class="fld full"><label for="rq_app">Application <span class="req" aria-hidden="true">*</span></label><select id="rq_app" required aria-describedby="e_rq_app"></select><span class="err" id="e_rq_app"></span></div>
+          <div class="fld full" id="rq_appOtherW" hidden><label for="rq_appOther">Précisez l'application <span class="req" aria-hidden="true">*</span></label><input id="rq_appOther" type="text" maxlength="120" aria-describedby="e_rq_appOther"><span class="err" id="e_rq_appOther"></span></div>
+          <div class="fld full"><label for="rq_desc">Description <span class="req" aria-hidden="true">*</span></label><textarea id="rq_desc" rows="5" maxlength="4000" required placeholder="Ce que le poste doit contrôler, les pièces, les défauts recherchés, l'existant sur la ligne…" aria-describedby="rq_descHint e_rq_desc"></textarea><small class="muted" id="rq_descHint">Plus votre description est précise, plus notre réponse le sera.</small><span class="err" id="e_rq_desc"></span></div>
+          <div class="fld"><label for="rq_postes">Nombre de postes à équiper</label><input id="rq_postes" type="number" inputmode="numeric" min="1" max="999" step="1" placeholder="1" aria-describedby="e_rq_postes"><span class="err" id="e_rq_postes"></span></div>
+          <div class="fld"><label for="rq_cadence">Cadence ou vitesse de ligne</label><input id="rq_cadence" type="text" maxlength="80" placeholder="Par exemple : 120 pièces/min"></div>
+          <div class="fld"><label for="rq_env">Environnement</label><select id="rq_env"></select></div>
+          <div class="fld"><label for="rq_echeance">Échéance souhaitée</label><select id="rq_echeance"></select></div>
+          <div class="fld"><label for="rq_budget">Budget indicatif</label><select id="rq_budget"></select><small class="muted">Hors taxes, pour l'ensemble du projet.</small></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="rqH3">
+        <div class="ch"><h2 id="rqH3">Joindre un calcul</h2><span>Facultatif</span></div>
+        <fieldset class="pad rq-opts" id="rqCalc">
+          <legend class="sr">Calcul à joindre</legend>
+          <label class="opt"><input type="radio" name="rq_calc" value="aucun" checked><span class="opt-b"><b>Aucun calcul</b></span></label>
+          <label class="opt"><input type="radio" name="rq_calc" value="calculateur" id="rq_calcC"><span class="opt-b"><b>Le calcul en cours du Calculateur complet</b><span class="opt-d" id="rq_calcCPrev"></span></span></label>
+          <label class="opt"><input type="radio" name="rq_calc" value="optique" id="rq_calcO"><span class="opt-b"><b>Le calcul en cours de l'Optique conseillée</b><span class="opt-d" id="rq_calcOPrev"></span></span></label>
+          <label class="opt"><input type="radio" name="rq_calc" value="projet" id="rq_calcP"><span class="opt-b"><b>Un projet enregistré</b><span class="opt-d" id="rq_calcPPrev"></span></span></label>
+          <div class="fld" id="rq_projW" hidden><label for="rq_proj">Projet enregistré</label><select id="rq_proj"></select></div>
+        </fieldset>
+      </section>
+
+      <section class="card rq-src" id="rqSrcCard" aria-labelledby="rqH4">
+        <div class="ch"><h2 id="rqH4">Confiez-nous le sourcing</h2><span>Un seul interlocuteur pour tout le poste</span></div>
+        <div class="pad rq-src-in">
+          <label class="check rq-switch"><input id="rq_src" type="checkbox" checked aria-controls="rqSrcBox"> <span>Je souhaite que Vision Path source les composants et me conseille</span></label>
+          <div id="rqSrcBox" class="rq-src-box">
+            <fieldset class="rq-fs" aria-describedby="e_rq_comps">
+              <legend>Composants à sourcer</legend>
+              <div class="rq-comps" id="rqComps"></div>
+              <span class="err" id="e_rq_comps"></span>
+            </fieldset>
+            <fieldset class="rq-fs">
+              <legend>Niveau d'accompagnement</legend>
+              <div class="rq-levels" id="rqLevels"></div>
+            </fieldset>
+            <div class="fld"><label for="rq_constraints">Marques ou contraintes d'achat à respecter</label><textarea id="rq_constraints" rows="3" maxlength="2000" placeholder="Fournisseurs référencés, matériel déjà en place, normes, délais d'approvisionnement…"></textarea></div>
+            <fieldset class="rq-fs">
+              <legend>Préférence de contact</legend>
+              <div class="rq-pref" id="rqPref"></div>
+            </fieldset>
+          </div>
+        </div>
+      </section>
+
+      <section class="card pad rq-end">
+        <label class="check rq-consent"><input id="rq_consent" type="checkbox" required aria-describedby="e_rq_consent"> <span>J'accepte que Vision Path utilise ces informations pour étudier mon projet et me recontacter. <span class="req" aria-hidden="true">*</span></span></label>
+        <span class="err" id="e_rq_consent"></span>
+        <details class="rq-priv"><summary>Vos données restent confidentielles</summary><p>Elles servent uniquement à étudier ce projet et à vous répondre. Elles ne sont ni revendues ni transmises à un tiers sans votre accord.</p></details>
+        <div class="rq-actions"><button class="btn pri lg" type="submit" id="rqSend">Envoyer la demande</button></div>
+        <div class="msg" id="rqMsg" role="status" aria-live="polite"></div>
+      </section>
+    </form>
+
+    <section class="card" aria-labelledby="rqH5">
+      <div class="ch"><h2 id="rqH5">Mes demandes</h2><span>Suivi de vos demandes envoyées</span></div>
+      <div id="rqList"><div class="empty">Chargement…</div></div>
+    </section>
+  </div>
+
   <!-- ---------- Compte ---------- -->
   <div class="page" data-tab-view="compte" hidden>
     <div class="head2"><span class="cap">Mon compte</span><h1 id="accName"></h1><p class="muted" id="accSub"></p></div>
@@ -491,7 +587,7 @@
     <div><button class="btn" type="button" data-logout>Se déconnecter</button></div>
   </div>
 
-  <nav class="bottom" aria-label="Navigation"><a href="#/calculateur" data-tab="calculateur"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>Calcul</a><a href="#/optique" data-tab="optique"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><ellipse cx="12" cy="12" rx="3.5" ry="8.5"/><path d="M2 8l7 1M2 16l7-1M15 9l7 3-7 3"/></svg>Optique</a><a href="#/compte" data-tab="compte"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.5 4-5 7-5s5.8 1.5 7 5"/></svg>Compte</a></nav>
+  <nav class="bottom" aria-label="Navigation"><a href="#/calculateur" data-tab="calculateur"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>Calcul</a><a href="#/optique" data-tab="optique"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><ellipse cx="12" cy="12" rx="3.5" ry="8.5"/><path d="M2 8l7 1M2 16l7-1M15 9l7 3-7 3"/></svg>Optique</a><a href="#/composants" data-tab="composants"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Composants</a><a href="#/compte" data-tab="compte"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.5 4-5 7-5s5.8 1.5 7 5"/></svg>Compte</a></nav>
 </div>
 
 <div class="toast" id="toast" hidden role="status"></div>

@@ -127,3 +127,43 @@ revoke execute on function is_admin()                 from public, anon, authent
 revoke execute on function log_action(text, jsonb)    from public, anon, authenticated;
 grant  execute on function is_admin()                 to authenticated;
 grant  execute on function log_action(text, jsonb)    to authenticated;
+
+-- ─── Demandes de projet et de sourcing (onglet « Composants ») ──────
+-- Documentation du schéma en ligne (relevé dans la base) : ne pas réexécuter.
+-- contact  : { prenom, nom, societe, fonction, email, telephone, pays }
+-- project  : { name, application (libellé français ou texte libre), application_key, description,
+--              postes, cadence, environnement, echeance, budget (libellés français), lang }
+-- sourcing : null si non demandé, sinon { components: [libellés français], level: 'conseil' | 'sourcing' | 'integration',
+--              constraints, contact_pref: 'email' | 'telephone' | 'visio' }
+-- calc     : null ou { tool: 'calculateur' | 'optique' | 'projet', title, spec, summary, inputs }
+create table project_requests (
+  id         uuid primary key default gen_random_uuid(),
+  owner      uuid not null default auth.uid() references profiles(id) on delete cascade,
+  contact    jsonb not null,
+  project    jsonb not null,
+  sourcing   jsonb,
+  calc       jsonb,
+  status     text not null default 'nouvelle'
+             check (status in ('nouvelle', 'en_cours', 'devis_envoye', 'close')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index on project_requests (owner, created_at desc);
+create index on project_requests (status, created_at desc);
+
+alter table project_requests enable row level security;
+-- Le client crée ses demandes (toujours au statut « nouvelle ») et lit les siennes ; il ne peut ni les modifier ni les supprimer.
+create policy "demandes : créer les siennes" on project_requests for insert
+  with check (auth.uid() = owner and status = 'nouvelle');
+create policy "demandes : lire les siennes"  on project_requests for select using (auth.uid() = owner);
+-- Les admins (2FA) lisent tout et ne changent que le statut.
+create policy "demandes : lecture admin"     on project_requests for select using (is_admin());
+create policy "demandes : suivi admin"       on project_requests for update using (is_admin()) with check (is_admin());
+
+revoke update, delete on project_requests from anon, authenticated;
+grant  update (status, updated_at) on project_requests to authenticated;
+
+-- Alerte Telegram à chaque nouvelle demande (bot_notify est défini avec le bot, type « request »).
+create trigger bot_on_request
+  after insert on project_requests
+  for each row execute function bot_notify('request');

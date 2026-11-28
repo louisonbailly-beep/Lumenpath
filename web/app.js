@@ -7,7 +7,7 @@
   var CFG=window.LUMENPATH_SUPABASE||{};
   var BASE=location.origin+location.pathname;
   var sb=null, session=null, profile=null, recovery=false, admFactor=null, linkError='';
-  var PROTECTED={calculateur:1,optique:1,compte:1};
+  var PROTECTED={calculateur:1,optique:1,composants:1,compte:1};
   var I=window.I18N, t=function(x,v){ return I.t(x,v); };
   var curView='home', curTab=null;
 
@@ -80,7 +80,7 @@
   function go(h){ if(location.hash==='#/'+h) route(); else location.hash='#/'+h; }
   function setTitle(){
     var view=curView, tab=curTab;
-    document.title = {home:'Vision Path',login:t('Connexion · Vision Path'),signup:t('Créer un accès · Vision Path'),forgot:t('Mot de passe oublié · Vision Path'),password:t('Mot de passe · Vision Path'),'admin-login':t('Administration · Vision Path'),admin:t('Administration · Vision Path')}[view] || t({calculateur:'Calculateur complet',optique:'Optique conseillée',compte:'Mon compte'}[tab])+' · Vision Path';
+    document.title = {home:'Vision Path',login:t('Connexion · Vision Path'),signup:t('Créer un accès · Vision Path'),forgot:t('Mot de passe oublié · Vision Path'),password:t('Mot de passe · Vision Path'),'admin-login':t('Administration · Vision Path'),admin:t('Administration · Vision Path')}[view] || t({calculateur:'Calculateur complet',optique:'Optique conseillée',composants:'Composants et projet',compte:'Mon compte'}[tab])+' · Vision Path';
   }
   function setPwCap(){ $('pwCap').textContent=recovery?t('Nouveau mot de passe'):t('Étape 3 sur 3 · Mot de passe'); }
   function show(view, tab){
@@ -90,6 +90,7 @@
       [].forEach.call(document.querySelectorAll('[data-tab-view]'),function(el){ el.hidden=el.dataset.tabView!==tab; });
       [].forEach.call(document.querySelectorAll('[data-tab]'),function(el){ el.classList.toggle('on',el.dataset.tab===tab); });
       if(tab==='compte') loadAccount();
+      if(tab==='composants') loadComposants();
       if(tab==='calculateur'&&window.LumenAnimate) window.LumenAnimate();
       if(tab==='optique'&&window.LumenOptique&&window.LumenOptique.animate) window.LumenOptique.animate();
     }
@@ -296,7 +297,8 @@
   /* ---------- Tableau de bord admin ---------- */
   var AUDIT_LABEL={connexion:'connexion',connexion_admin:'connexion administrateur',connexion_admin_refusee:'connexion administrateur refusée',compte_active:'compte activé',
     mot_de_passe_reinitialise:'mot de passe réinitialisé',projet_enregistre:'projet enregistré',projet_supprime:'projet supprimé',accord_donne:'accord donné',accord_retire:'accord retiré',
-    profil_modifie:'profil modifié',deconnexion:'déconnexion',deconnexion_inactivite:'déconnexion après inactivité',bot_role_modifie:'rôle modifié (Telegram)',bot_compte_bloque:'compte bloqué (Telegram)',bot_compte_debloque:'compte débloqué (Telegram)'};
+    profil_modifie:'profil modifié',deconnexion:'déconnexion',deconnexion_inactivite:'déconnexion après inactivité',bot_role_modifie:'rôle modifié (Telegram)',bot_compte_bloque:'compte bloqué (Telegram)',bot_compte_debloque:'compte débloqué (Telegram)',
+    demande_projet:'demande de projet envoyée',demande_statut:'statut de demande modifié'};
   var admUsers=[], admCons={}, admAuditRows=null;
   function renderAudit(){
     if(!admAuditRows) return;
@@ -318,6 +320,7 @@
     admAuditRows=A.map(function(a){ return {at:d(a[0]),label:a[1],name:a[2]}; });
     renderAudit();
     renderUsers();
+    admReqDemo();
   }
   function loadAdmin(){
     if(DEMO) return loadAdminDemo();
@@ -340,6 +343,7 @@
       renderAudit();
       renderUsers();
     });
+    loadAdminReqs();
   }
   var ROLE={utilisateur:['utilisateur',''],editeur_catalogue:['éditeur catalogue','neutral'],admin:['administrateur','ok']};
   function renderUsers(){
@@ -356,7 +360,7 @@
   var projects=[], projectsLoaded=false;
   function renderProjects(){
     if(!projectsLoaded) return;
-    $('accProjects').innerHTML=projects.length?'<div class="scroll"><table class="t cards" style="min-width:560px"><thead><tr><th>'+t('Projet')+'</th><th>'+t('Outil')+'</th><th>'+t('Date')+'</th><th></th></tr></thead><tbody>'+projects.map(function(x){
+    $('accProjects').innerHTML=projects.length?'<div class="scroll"><table class="t cards"><thead><tr><th>'+t('Projet')+'</th><th>'+t('Outil')+'</th><th>'+t('Date')+'</th><th></th></tr></thead><tbody>'+projects.map(function(x){
       return '<tr><td style="font-weight:500;white-space:normal">'+esc(x.name||t('Sans nom'))+'</td><td class="muted"><span class="lbl">'+t('Outil')+' </span>'+(x.tool==='optique'?t('optique conseillée'):t('calculateur complet'))+'</td><td class="num muted"><span class="lbl">'+t('Date')+' </span>'+esc(date(x.created_at))+'</td><td class="n"><button class="btn sm" type="button" data-open="'+x.id+'">'+t('Ouvrir')+'</button> <button class="btn sm ghost" type="button" data-del="'+x.id+'">'+t('Supprimer')+'</button></td></tr>';
     }).join('')+'</tbody></table></div>':'<div class="empty">'+t('Aucun projet. Utilisez « Enregistrer le projet » dans un calculateur.')+'</div>';
   }
@@ -400,6 +404,236 @@
     });
   });
 
+  /* ---------- Composants : demande de projet et de sourcing ----------
+     Les libellés sont enregistrés en français (clés des dictionnaires) : le tableau de bord
+     et le bot Telegram les lisent tels quels ; l'interface les affiche traduits avec t(). */
+  var RQ_ENV=[['','Choisir…'],['propre','Intérieur propre'],['poussiere','Atelier poussiéreux'],['projections','Projections d\'eau ou d\'huile'],['lavage','Lavage haute pression'],['exterieur','Extérieur'],['autre','Autre']];
+  var RQ_ECH=[['','Choisir…'],['1m','Moins d\'un mois'],['1-3m','1 à 3 mois'],['3-6m','3 à 6 mois'],['6m+','Plus de 6 mois'],['adefinir','À définir']];
+  var RQ_BUD=[['','Choisir…'],['lt5k','Moins de 5 000 €'],['5-15k','5 000 à 15 000 €'],['15-50k','15 000 à 50 000 €'],['gt50k','Plus de 50 000 €'],['adefinir','À définir']];
+  var RQ_COMPS=['Caméra','Objectif','Filtre','Éclairage','Câbles et connectique','Boîtier / protection','Support et fixation mécanique','PC industriel / carte d\'acquisition','Logiciel de vision','Intégration et mise en service'];
+  var RQ_LEVEL=[['conseil','Conseil uniquement','Nous étudions votre besoin et vous recommandons les composants.'],['sourcing','Sourcing des composants','Nous sélectionnons, chiffrons et fournissons les composants.'],['integration','Sourcing et aide à l\'intégration','Nous fournissons les composants et vous aidons à les mettre en service.']];
+  var RQ_PREF=[['email','E-mail'],['telephone','Téléphone'],['visio','Visioconférence']];
+  var RQ_STATUS=[['nouvelle','nouvelle','neutral'],['en_cours','en cours','warn'],['devis_envoye','devis envoyé','ok'],['close','close','']];
+  var RQ_TOOL={calculateur:'Calculateur complet',optique:'Optique conseillée',projet:'Projet enregistré'};
+  function fk(s){ s=String(s||'').trim(); return I.key(s)||s; }
+  /* les 27 applications du calculateur, lues dans ses puces (libellés français) */
+  var RQ_APPS=[].map.call(document.querySelectorAll('#form .pgrp'),function(g){
+    return { t:fk(g.querySelector('.pgrp-t').textContent), items:[].map.call(g.querySelectorAll('[data-p]'),function(c){ return [c.dataset.p,fk(c.textContent)]; }).filter(function(x){ return x[0]!=='autre'; }) };
+  }).filter(function(g){ return g.items.length; });
+  var RQ_APP_LABEL={}; RQ_APPS.forEach(function(g){ g.items.forEach(function(x){ RQ_APP_LABEL[x[0]]=x[1]; }); });
+  function lookup(list,k,col){ for(var i=0;i<list.length;i++) if(list[i][0]===k) return list[i][col||1]; return null; }
+  function rqOpts(list){ return list.map(function(o){ return '<option value="'+esc(o[0])+'">'+esc(t(o[1]))+'</option>'; }).join(''); }
+  function rqFill(id,html){ var el=$(id), v=el.value; el.innerHTML=html; el.value=v; if(el.selectedIndex<0) el.selectedIndex=0; }
+  function rqPill(s){ var x=RQ_STATUS.filter(function(r){ return r[0]===s; })[0]||[s,s,'']; return '<span class="pill '+x[2]+'">'+esc(t(x[1]))+'</span>'; }
+  function rqLevel(so){ return so?(lookup(RQ_LEVEL,so.level)||so.level||'oui'):null; }
+
+  function rqBuild(){
+    rqFill('rq_app','<option value="">'+esc(t('Choisir une application…'))+'</option>'+RQ_APPS.map(function(g){ return '<optgroup label="'+esc(t(g.t))+'">'+rqOpts(g.items)+'</optgroup>'; }).join('')+'<optgroup label="'+esc(t('Votre besoin'))+'"><option value="autre">'+esc(t('Autre application…'))+'</option></optgroup>');
+    rqFill('rq_env',rqOpts(RQ_ENV)); rqFill('rq_echeance',rqOpts(RQ_ECH)); rqFill('rq_budget',rqOpts(RQ_BUD));
+    var keep=function(name){ var m={}; [].forEach.call(document.querySelectorAll('[name='+name+']'),function(i){ m[i.value]=i.checked; }); return m; };
+    var c=keep('rq_comp'), l=keep('rq_level'), p=keep('rq_pref');
+    var lv=Object.keys(l).filter(function(k){return l[k]})[0]||'sourcing', pf=Object.keys(p).filter(function(k){return p[k]})[0]||'email';
+    $('rqComps').innerHTML=RQ_COMPS.map(function(x){ return '<label class="opt opt-c"><input type="checkbox" name="rq_comp" value="'+esc(x)+'"'+(c[x]?' checked':'')+'><span class="opt-b"><b>'+esc(t(x))+'</b></span></label>'; }).join('');
+    $('rqLevels').innerHTML=RQ_LEVEL.map(function(x){ return '<label class="opt"><input type="radio" name="rq_level" value="'+x[0]+'"'+(lv===x[0]?' checked':'')+'><span class="opt-b"><b>'+esc(t(x[1]))+'</b><span class="opt-d">'+esc(t(x[2]))+'</span></span></label>'; }).join('');
+    /* I18N.apply ne traduit pas les zones de texte : leurs exemples sont posés ici */
+    $('rq_desc').placeholder=t('Ce que le poste doit contrôler, les pièces, les défauts recherchés, l\'existant sur la ligne…');
+    $('rq_constraints').placeholder=t('Fournisseurs référencés, matériel déjà en place, normes, délais d\'approvisionnement…');
+    $('rqPref').innerHTML=RQ_PREF.map(function(x){ return '<label class="rchip"><input type="radio" name="rq_pref" value="'+x[0]+'"'+(pf===x[0]?' checked':'')+'><span>'+esc(t(x[1]))+'</span></label>'; }).join('');
+  }
+  function radio(name){ var r=document.querySelector('[name='+name+']:checked'); return r?r.value:''; }
+
+  /* calcul joint : aperçu du calcul en cours ou d'un projet enregistré */
+  var rqProjects=[], rqRows=[], rqLoaded=false;
+  function specHead(s,n){ return String(s||'').split('\n').filter(function(l){ return l.trim(); }).slice(0,n).join('\n'); }
+  function prevHtml(st,none){ return st?'<span class="opt-t">'+esc(st.title||'')+'</span><pre>'+esc(specHead(st.spec,3))+'</pre>':esc(none); }
+  function curCalc(tool){ var m=tool==='optique'?window.LumenOptique:window.LumenCalc; return m&&m.state?m.state():null; }
+  function rqProject(){ var id=$('rq_proj').value; return rqProjects.filter(function(p){ return p.id===id; })[0]||null; }
+  function rqCalcRefresh(){
+    var c=curCalc('calculateur'), o=curCalc('optique');
+    $('rq_calcC').disabled=!c; $('rq_calcCPrev').innerHTML=prevHtml(c,t('Aucun calcul en cours.'));
+    $('rq_calcO').disabled=!o; $('rq_calcOPrev').innerHTML=prevHtml(o,t('Aucun calcul en cours.'));
+    rqFill('rq_proj',rqProjects.map(function(p){ return '<option value="'+esc(p.id)+'">'+esc((p.name||t('Sans nom'))+' · '+date(p.created_at))+'</option>'; }).join(''));
+    $('rq_calcP').disabled=!rqProjects.length;
+    var pr=rqProject();
+    $('rq_calcPPrev').innerHTML=!rqProjects.length?esc(DEMO?t('Disponible sur le site en ligne, avec vos projets enregistrés.'):t('Aucun projet enregistré.')):
+      (radio('rq_calc')==='projet'&&pr?prevHtml({title:pr.name||t('Sans nom'),spec:pr.results&&pr.results.spec},''):esc(t('Projets enregistrés : {n}',{n:rqProjects.length})));
+    var on=document.querySelector('[name=rq_calc]:checked'); if(!on||on.disabled) document.querySelector('[name=rq_calc][value=aucun]').checked=true;
+    $('rq_projW').hidden=radio('rq_calc')!=='projet';
+  }
+  function rqCalcSnapshot(){
+    var k=radio('rq_calc');
+    if(k==='calculateur'||k==='optique'){ var s=curCalc(k); return s?{tool:k,title:s.title||null,spec:s.spec||null,summary:s.summary||null,inputs:s.inputs||null}:null; }
+    if(k==='projet'){ var p=rqProject(); return p?{tool:'projet',title:p.name||null,spec:(p.results&&p.results.spec)||null,summary:(p.results&&p.results.summary)||null,inputs:p.inputs||null}:null; }
+    return null;
+  }
+
+  function rqSrcToggle(){ var on=$('rq_src').checked; $('rqSrcBox').hidden=!on; $('rqSrcCard').classList.toggle('on',on); if(!on) rqErr('rq_comps',''); }
+  function rqAppToggle(){ var o=$('rq_app').value==='autre'; $('rq_appOtherW').hidden=!o; $('rq_appOther').required=o; if(!o) rqErr('rq_appOther',''); }
+  function rqErr(id,m){ var e=$('e_'+id), f=$(id); if(e) e.textContent=m||''; if(f){ if(m) f.setAttribute('aria-invalid','true'); else f.removeAttribute('aria-invalid'); } return !m; }
+  function rqPrefill(){
+    var p=profile||{}, set=function(id,v){ if(!$(id).value&&v) $(id).value=v; };
+    set('rq_prenom',p.prenom); set('rq_nom',p.nom); set('rq_societe',p.societe); set('rq_fonction',p.departement); set('rq_tel',p.telephone);
+    var last=rqRows[0]&&rqRows[0].contact; if(last){ set('rq_pays',last.pays); set('rq_fonction',last.fonction); }
+    if(!DEMO) $('rq_email').value=session&&session.user.email||'';
+  }
+  function rqRenderList(){
+    if(!rqLoaded) return;
+    if(!rqRows.length){ $('rqList').innerHTML='<div class="empty">'+esc(t('Aucune demande pour l\'instant. Vos demandes envoyées apparaîtront ici, avec leur statut.'))+'</div>'; return; }
+    $('rqList').innerHTML='<div class="scroll"><table class="t cards rq-list-t"><thead><tr><th>'+t('Projet')+'</th><th>'+t('Application')+'</th><th>'+t('Sourcing')+'</th><th>'+t('Date')+'</th><th>'+t('Statut')+'</th></tr></thead><tbody>'+rqRows.map(function(r){
+      var p=r.project||{}, lv=rqLevel(r.sourcing);
+      return '<tr><td style="font-weight:500;white-space:normal">'+esc(p.name||t('Sans nom'))+'</td><td class="muted" style="white-space:normal"><span class="lbl">'+t('Application')+' </span>'+esc(t(p.application||'—'))+'</td><td class="muted" style="white-space:normal"><span class="lbl">'+t('Sourcing')+' </span>'+esc(lv?t(lv):t('non'))+'</td><td class="num muted"><span class="lbl">'+t('Date')+' </span>'+esc(date(r.created_at))+'</td><td>'+rqPill(r.status)+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
+  }
+  function loadComposants(){
+    rqCalcRefresh();
+    if(DEMO){ rqLoaded=true; rqRows=[]; rqRenderList(); rqPrefill(); return; }
+    if(!sb||!session) return;
+    rqPrefill();
+    sb.from('projects').select('id,tool,name,inputs,results,created_at').order('created_at',{ascending:false}).then(function(r){ rqProjects=r.data||[]; rqCalcRefresh(); });
+    sb.from('project_requests').select('id,created_at,status,contact,project,sourcing').eq('owner',session.user.id).order('created_at',{ascending:false}).then(function(r){
+      if(r.error){ $('rqList').innerHTML='<div class="empty">'+esc(fr(r.error))+'</div>'; return; }
+      rqRows=r.data||[]; rqLoaded=true; rqRenderList(); rqPrefill();
+    });
+  }
+  function rqReset(){
+    ['rq_name','rq_appOther','rq_desc','rq_postes','rq_cadence','rq_constraints'].forEach(function(id){ $(id).value=''; });
+    ['rq_app','rq_env','rq_echeance','rq_budget'].forEach(function(id){ $(id).selectedIndex=0; });
+    document.querySelector('[name=rq_calc][value=aucun]').checked=true;
+    [].forEach.call(document.querySelectorAll('[name=rq_comp]'),function(i){ i.checked=false; });
+    document.querySelector('[name=rq_level][value=sourcing]').checked=true;
+    document.querySelector('[name=rq_pref][value=email]').checked=true;
+    $('rq_src').checked=true; $('rq_consent').checked=false;
+    rqAppToggle(); rqSrcToggle(); rqCalcRefresh();
+  }
+  var EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, TEL=/^\+?[0-9 ().-]{7,20}$/;
+  $('rq_app').addEventListener('change',rqAppToggle);
+  $('rq_src').addEventListener('change',rqSrcToggle);
+  $('rqCalc').addEventListener('change',rqCalcRefresh);
+  $('rqForm').addEventListener('input',function(e){ if(e.target.id&&e.target.getAttribute('aria-invalid')) rqErr(e.target.id,''); if(e.target.name==='rq_comp') rqErr('rq_comps',''); });
+  $('rqForm').addEventListener('change',function(e){ if(e.target.id==='rq_consent'&&e.target.checked) rqErr('rq_consent',''); if(e.target.name==='rq_level'&&e.target.value==='conseil') rqErr('rq_comps',''); });
+  $('rqForm').addEventListener('submit',function(e){
+    e.preventDefault(); var f=this, bad=[], v=function(id){ return $(id).value.trim(); };
+    var chk=function(id,m){ if(!rqErr(id,m)) bad.push(id); };
+    var src=$('rq_src').checked, level=radio('rq_level'), pref=radio('rq_pref'), app=$('rq_app').value, tel=v('rq_tel'), postes=v('rq_postes');
+    var comps=[].filter.call(document.querySelectorAll('[name=rq_comp]'),function(i){ return i.checked; }).map(function(i){ return i.value; });
+    chk('rq_prenom',v('rq_prenom')?'':t('Renseignez votre prénom.'));
+    chk('rq_nom',v('rq_nom')?'':t('Renseignez votre nom.'));
+    chk('rq_societe',v('rq_societe')?'':t('Renseignez le nom de la société.'));
+    chk('rq_email',EMAIL.test(v('rq_email'))?'':t('Saisissez une adresse e-mail valide.'));
+    chk('rq_tel',tel&&!TEL.test(tel)?t('Numéro non reconnu : chiffres, espaces et un + éventuel.'):(!tel&&src&&pref==='telephone'?t('Indiquez un numéro pour être rappelé par téléphone.'):''));
+    chk('rq_name',v('rq_name')?'':t('Donnez un nom à votre projet.'));
+    chk('rq_app',app?'':t('Choisissez une application, ou « Autre application… ».'));
+    if(app==='autre') chk('rq_appOther',v('rq_appOther')?'':t('Précisez l\'application.'));
+    chk('rq_desc',v('rq_desc').length>=10?'':t('Décrivez votre projet en quelques phrases.'));
+    chk('rq_postes',!postes||(/^\d+$/.test(postes)&&+postes>=1&&+postes<=999)?'':t('Indiquez un nombre entier entre 1 et 999.'));
+    if(src&&level!=='conseil'&&!comps.length){ rqErr('rq_comps',t('Cochez au moins un composant, ou choisissez « Conseil uniquement ».')); bad.push('rqComps'); } else rqErr('rq_comps','');
+    chk('rq_consent',$('rq_consent').checked?'':t('Cochez la case pour envoyer la demande.'));
+    $('rqMsg').className='msg'; $('rqMsg').innerHTML='';
+    if(bad.length){ var first=$(bad[0]); var fo=first.matches('input,select,textarea')?first:first.querySelector('input'); first.scrollIntoView({block:'center',behavior:'smooth'}); if(fo) fo.focus({preventScroll:true}); return; }
+    var opt=function(id,list){ var k=$(id).value; return k?lookup(list,k):null; };
+    var row={
+      contact:{ prenom:v('rq_prenom'), nom:v('rq_nom'), societe:v('rq_societe'), fonction:v('rq_fonction')||null, email:v('rq_email').toLowerCase(), telephone:tel||null, pays:v('rq_pays')||null },
+      project:{ name:v('rq_name'), application:app==='autre'?v('rq_appOther'):RQ_APP_LABEL[app], application_key:app, description:v('rq_desc'), postes:postes?+postes:null, cadence:v('rq_cadence')||null,
+        environnement:opt('rq_env',RQ_ENV), echeance:opt('rq_echeance',RQ_ECH), budget:opt('rq_budget',RQ_BUD), lang:I.lang },
+      sourcing:src?{ components:comps, level:level, constraints:v('rq_constraints')||null, contact_pref:pref }:null,
+      calc:rqCalcSnapshot()
+    };
+    if(DEMO){ toast(t('Démonstration : l\'envoi des demandes fonctionne sur le site en ligne.')); return; }
+    busy(f,true);
+    sb.from('project_requests').insert(row).select('id').single().then(function(r){
+      busy(f,false);
+      if(r.error){ $('rqMsg').className='msg bad'; $('rqMsg').textContent=fr(r.error); return; }
+      var id=r.data&&r.data.id, p=row.project, lv=rqLevel(row.sourcing);
+      log('demande_projet',{id:id,sourcing:!!row.sourcing});
+      $('rqMsg').className='msg ok';
+      $('rqMsg').innerHTML='<b>'+esc(t('Demande envoyée.'))+'</b> '+esc(t('Nous étudions « {name} » et revenons vers vous rapidement.',{name:p.name}))
+        +'<ul class="rq-sum">'+[['Application',t(p.application)],['Postes',p.postes],['Sourcing',lv?t(lv)+(row.sourcing.components.length?' · '+t('composants : {n}',{n:row.sourcing.components.length}):''):t('non')],['Calcul joint',row.calc?(row.calc.title||t(RQ_TOOL[row.calc.tool])):null]].filter(function(x){ return x[1]; }).map(function(x){ return '<li>'+esc(t('{k} : {v}',{k:t(x[0]),v:x[1]}))+'</li>'; }).join('')+'</ul>';
+      rqReset();
+      $('rqMsg').scrollIntoView({block:'center',behavior:'smooth'});
+      rqRows.unshift({id:id,created_at:new Date().toISOString(),status:'nouvelle',contact:row.contact,project:row.project,sourcing:row.sourcing}); rqLoaded=true; rqRenderList();
+      loadComposants();
+    });
+  });
+  rqBuild(); rqAppToggle(); rqSrcToggle();
+  if(DEMO){ $('rq_email').readOnly=false; $('rq_email').placeholder='prenom.nom@societe.com'; $('rq_emailHint').hidden=true; }
+
+  /* ---------- Administration : demandes de projet ---------- */
+  var admReqs=[], admReqOpen={};
+  function kv(rows){ rows=rows.filter(function(r){ return r[1]!=null&&r[1]!==''; }); return rows.length?'<dl class="kv">'+rows.map(function(r){ return '<dt>'+esc(t(r[0]))+'</dt><dd>'+(r[2]?r[1]:esc(r[1]))+'</dd>'; }).join('')+'</dl>':'<p class="muted">—</p>'; }
+  function renderAdminReqs(){
+    var n=function(s){ return admReqs.filter(function(r){ return r.status===s; }).length; };
+    $('stRqNew').textContent=n('nouvelle'); $('stRqCur').textContent=n('en_cours'); $('stRqQuote').textContent=n('devis_envoye');
+    $('stRqSrc').textContent=admReqs.filter(function(r){ return r.sourcing; }).length;
+    $('admReqNav').textContent=n('nouvelle'); $('admReqNav').hidden=!n('nouvelle');
+    $('admReqRows').innerHTML=admReqs.length?admReqs.map(function(r){
+      var c=r.contact||{}, p=r.project||{}, so=r.sourcing, lv=rqLevel(so), open=!!admReqOpen[r.id], did='rqd-'+r.id, who=((c.prenom||'')+' '+(c.nom||'')).trim()||'—';
+      var main='<tr class="rq-row'+(open?' sel':'')+'" data-rqrow="'+esc(r.id)+'">'
+        +'<td class="num muted c-date"><span class="lbl">'+t('Date')+' </span>'+esc(date(r.created_at))+'</td>'
+        +'<td class="c-who" style="white-space:normal"><span class="lbl">'+t('Client')+' </span><span style="font-weight:500">'+esc(who)+'</span>'+(c.societe?'<div class="muted" style="font-size:13px">'+esc(t(c.societe))+'</div>':'')+'</td>'
+        +'<td class="c-proj" style="white-space:normal"><button type="button" class="rq-tg" aria-expanded="'+open+'" aria-controls="'+did+'">'+esc(p.name?t(p.name):t('Sans nom'))+'</button></td>'
+        +'<td class="muted" style="white-space:normal"><span class="lbl">'+t('Application')+' </span>'+esc(t(p.application||'—'))+'</td>'
+        +'<td class="muted" style="white-space:normal"><span class="lbl">'+t('Sourcing')+' </span>'+esc(lv?t(lv):t('non'))+'</td>'
+        +'<td class="num muted"><span class="lbl">'+t('Postes')+' </span>'+esc(p.postes||'—')+'</td>'
+        +'<td class="muted" style="white-space:normal"><span class="lbl">'+t('Échéance')+' </span>'+esc(p.echeance?t(p.echeance):'—')+'</td>'
+        +'<td class="c-st">'+rqPill(r.status)+'</td></tr>';
+      var cl=r.calc, comps=so&&Array.isArray(so.components)?so.components:[];
+      var det='<tr class="rq-det" id="'+did+'"'+(open?'':' hidden')+'><td colspan="8"><div class="rq-det-in">'
+        +'<div class="rq-det-g">'
+        +'<div><h3>'+t('Contact')+'</h3>'+kv([['Nom et prénom',who],['Société',c.societe?t(c.societe):null],['Fonction',c.fonction?t(c.fonction):null],['E-mail',c.email?'<a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>':null,1],['Téléphone',c.telephone?'<a href="tel:'+esc(String(c.telephone).replace(/[^0-9+]/g,''))+'">'+esc(c.telephone)+'</a>':null,1],['Pays',c.pays?t(c.pays):null],['Langue',p.lang?String(p.lang).toUpperCase():null]])+'</div>'
+        +'<div><h3>'+t('Projet')+'</h3>'+kv([['Application',p.application?t(p.application):null],['Postes',p.postes],['Cadence',p.cadence],['Environnement',p.environnement?t(p.environnement):null],['Échéance',p.echeance?t(p.echeance):null],['Budget',p.budget?t(p.budget):null]])+'</div>'
+        +'<div><h3>'+t('Sourcing')+'</h3>'+(so?kv([['Niveau',t(lv)],['Contact',so.contact_pref?t(lookup(RQ_PREF,so.contact_pref)||so.contact_pref):null]])
+            +(comps.length?'<div class="chips rq-tags">'+comps.map(function(x){ return '<span class="pill neutral">'+esc(t(x))+'</span>'; }).join('')+'</div>':'')
+            +(so.constraints?'<p class="rq-txt"><span class="muted">'+esc(t('Contraintes d\'achat'))+'</span>\n'+esc(t(so.constraints))+'</p>':''):'<p class="muted">'+esc(t('Pas de sourcing demandé.'))+'</p>')+'</div>'
+        +'</div>'
+        +(p.description?'<div><h3>'+t('Description')+'</h3><p class="rq-txt">'+esc(t(p.description))+'</p></div>':'')
+        +(cl?'<div><h3>'+t('Calcul joint')+'</h3><p class="muted" style="font-size:14px">'+esc(t(RQ_TOOL[cl.tool]||cl.tool||''))+(cl.title?' · '+esc(t(cl.title)):'')+'</p>'+(cl.spec?'<pre class="spec-txt">'+esc(t(cl.spec))+'</pre>':'')+'</div>':'')
+        +'<div class="rq-st"><label class="f" for="rqs-'+esc(r.id)+'">'+t('Statut de la demande')+'<select id="rqs-'+esc(r.id)+'" data-rqs="'+esc(r.id)+'">'+RQ_STATUS.map(function(s){ return '<option value="'+s[0]+'"'+(s[0]===r.status?' selected':'')+'>'+esc(t(s[1]))+'</option>'; }).join('')+'</select></label><span class="muted" id="rqm-'+esc(r.id)+'" role="status"></span>'
+        +(r.updated_at&&r.updated_at!==r.created_at?'<span class="muted" style="font-size:13px">'+esc(t('Mise à jour le {d}',{d:date(r.updated_at)}))+'</span>':'')+'</div>'
+        +'</div></td></tr>';
+      return main+det;
+    }).join(''):'<tr><td colspan="8" class="muted">'+t('Aucune demande pour l\'instant.')+'</td></tr>';
+  }
+  function loadAdminReqs(){
+    sb.from('project_requests').select('*').order('created_at',{ascending:false}).limit(200).then(function(r){
+      if(r.error){ toast(fr(r.error)); return; }
+      admReqs=r.data||[]; renderAdminReqs();
+    });
+  }
+  function admReqDemo(){
+    var now=Date.now(), d=function(h){ return new Date(now-h*3600e3).toISOString(); };
+    admReqs=[
+      {id:'ex1',created_at:d(2),updated_at:d(2),status:'nouvelle',
+        contact:{prenom:'Sarah',nom:'Exemple',societe:'Société C',fonction:'Intégration, projets',email:'sarah.exemple@example.com',telephone:'+33 1 23 45 67 89',pays:'France'},
+        project:{name:'Contrôle des bouchons, ligne 2 (exemple)',application:'Présence / absence',application_key:'presence',description:'Exemple fictif : vérifier la présence et le serrage des bouchons sur des flacons de 50 ml, avant étiquetage.',postes:2,cadence:'120 pièces/min',environnement:'Lavage haute pression',echeance:'1 à 3 mois',budget:'5 000 à 15 000 €',lang:'fr'},
+        sourcing:{components:['Caméra','Objectif','Éclairage','Boîtier / protection'],level:'integration',constraints:'Exemple : boîtier inox IP69K imposé.',contact_pref:'telephone'},
+        calc:{tool:'calculateur',title:'Présence / absence',spec:'Exemple de spécification\nChamp 100 × 80 mm · distance 300 mm\nObjectif 16 mm, f/5,6',summary:null,inputs:null}},
+      {id:'ex2',created_at:d(50),updated_at:d(20),status:'en_cours',
+        contact:{prenom:'Marc',nom:'Exemple',societe:'Société D',fonction:'Production',email:'marc.exemple@example.com',telephone:null,pays:'Belgique'},
+        project:{name:'Lecture DataMatrix sur pièces usinées (exemple)',application:'DataMatrix',application_key:'code',description:'Exemple fictif : lire des codes DataMatrix gravés laser sur des pièces en aluminium.',postes:1,cadence:null,environnement:'Atelier poussiéreux',echeance:'3 à 6 mois',budget:'À définir',lang:'fr'},
+        sourcing:{components:[],level:'conseil',constraints:null,contact_pref:'visio'},calc:null}
+    ];
+    renderAdminReqs();
+  }
+  document.addEventListener('click',function(e){
+    if(!e.target.closest) return;
+    var row=e.target.closest('[data-rqrow]'); if(!row||e.target.closest('a,select,.rq-det')) return;
+    var id=row.dataset.rqrow; admReqOpen[id]=!admReqOpen[id];
+    var det=$('rqd-'+id), b=row.querySelector('.rq-tg');
+    det.hidden=!admReqOpen[id]; row.classList.toggle('sel',!!admReqOpen[id]); b.setAttribute('aria-expanded',String(!!admReqOpen[id]));
+  });
+  document.addEventListener('change',function(e){
+    var s=e.target.closest&&e.target.closest('[data-rqs]'); if(!s) return;
+    var id=s.dataset.rqs, st=s.value, r=admReqs.filter(function(x){ return x.id===id; })[0]; if(!r) return;
+    var done=function(){ r.status=st; r.updated_at=new Date().toISOString(); renderAdminReqs(); var n=$('rqs-'+id); if(n) n.focus(); var m=$('rqm-'+id); if(m) m.textContent=DEMO?t('Exemple : statut modifié sans enregistrement.'):t('Statut enregistré.'); };
+    if(DEMO) return done();
+    s.disabled=true;
+    sb.from('project_requests').update({status:st,updated_at:new Date().toISOString()}).eq('id',id).select('id').then(function(res){
+      s.disabled=false;
+      if(res.error||!(res.data&&res.data.length)){ s.value=r.status; var m=$('rqm-'+id); if(m) m.textContent=res.error?fr(res.error):t('Modification refusée : reconnectez-vous en administration.'); return; }
+      log('demande_statut',{id:id,status:st}); done();
+    });
+  });
+
   /* ---------- Langue : textes posés par ce script, calculateurs, titre ---------- */
   I.onChange(function(){
     if(window.LumenCalc&&window.LumenCalc.rerender) window.LumenCalc.rerender();
@@ -407,7 +641,8 @@
     setWho(); setTitle();
     if(curView==='password') setPwCap();
     if($('pw1').value) pwHint();
-    if(curView==='admin'){ renderUsers(); renderAudit(); if(DEMO) $('admWho').textContent=t('Aperçu (démonstration)'); }
+    if(curView==='admin'){ renderUsers(); renderAudit(); renderAdminReqs(); if(DEMO) $('admWho').textContent=t('Aperçu (démonstration)'); }
+    rqBuild(); rqCalcRefresh(); rqRenderList();
     if(curView==='app'&&curTab==='compte'){ renderProjects(); if(!((profile||{}).prenom||(profile||{}).nom)) $('accName').textContent=t('Mon compte'); }
   });
 
