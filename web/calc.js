@@ -483,7 +483,9 @@
     /* choisir une application comme depuis la liste (tests, liens) */
     app: function(k){ selectApp(k); },
     /* les 27 applications, groupées par famille, libellés français (onglet Composants) */
-    apps: function(){ return APPS.map(function(g){ return { t:g.t, items:g.items.map(function(x){ return [x[0], x[1]]; }) }; }); },
+    apps: function(){ return APPS.map(function(g){ return { f:g.f, t:g.t, s:g.s, items:g.items.map(function(x){ return [x[0], x[1]]; }) }; }); },
+    /* réglages d'une application (base + exemple), pour l'Optique conseillée */
+    preset: function(k){ return PRESETS[k] ? Object.assign({}, BASE, PRESETS[k]) : null; },
     /* changement de langue : listes construites en JS, puis résultats */
     rerender: function(){ buildMaterials(); refreshApp(); render(); }
   };

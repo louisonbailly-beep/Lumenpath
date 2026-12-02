@@ -418,11 +418,14 @@
     <form class="card side" id="oForm" autocomplete="off" onsubmit="return false">
       <div style="display:flex;flex-direction:column;gap:8px">
         <div class="appsel" id="oSel">
-          <label class="f strong" for="oQ">Partir d'un exemple</label>
+          <label class="f strong" for="oQ">Partir d'une application</label>
+          <div class="fams" id="oFams" role="group" aria-label="Familles d'applications"></div>
+          <input type="hidden" id="oApp" value="">
           <div class="combo">
-            <input id="oQ" type="text" readonly role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="oList" placeholder="Choisir un exemple">
-            <div class="listbox" id="oList" role="listbox" aria-label="Exemples" hidden><div role="option" id="oo-defaut" data-o="defaut" aria-selected="false">Défaut sur pièce</div><div role="option" id="oo-cote" data-o="cote" aria-selected="false">Mesure de cote</div><div role="option" id="oo-micro" data-o="micro" aria-selected="false">Petit champ</div><div role="option" id="oo-grand" data-o="grand" aria-selected="false">Grand champ</div></div>
+            <input id="oQ" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="oList" autocomplete="off" spellcheck="false" placeholder="Rechercher une application ou un exemple">
+            <div class="listbox" id="oList" role="listbox" aria-label="Applications" hidden></div>
           </div>
+          <label class="f hidden" id="oDescW">Décrivez le set-up envisagé<textarea id="oDesc" rows="3" placeholder="Par exemple : caméra au-dessus d'un convoyeur à 400 mm, pièces de 80 × 60 mm, éclairage dôme, mesure d'un diamètre à ± 20 µm"></textarea><small>Ce texte est repris en tête de la spécification. Renseignez ensuite le capteur et la scène ci-dessous.</small></label>
         </div>
       </div>
       <div class="grp">

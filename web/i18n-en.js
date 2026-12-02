@@ -1258,5 +1258,13 @@
   "Choisir l'optique": "Choose the optics",
   "Le poste ci-dessus : champ 100 × 80 mm, défaut 200 µm, à 300 mm.": "The station above: 100 × 80 mm field of view, 200 µm defect, at 300 mm.",
   "Choisir un exemple": "Choose an example",
-  "Exemples": "Examples"
+  "Exemples": "Examples",
+  "Rechercher une application ou un exemple": "Search an application or an example",
+  "Exemples rapides": "Quick examples",
+  "Rapides": "Quick",
+  "Décrire le set-up envisagé…": "Describe the planned set-up…",
+  "Décrivez le set-up envisagé": "Describe the planned set-up",
+  "Par exemple : caméra au-dessus d'un convoyeur à 400 mm, pièces de 80 × 60 mm, éclairage dôme, mesure d'un diamètre à ± 20 µm": "For example: camera above a conveyor at 400 mm, 80 × 60 mm parts, dome lighting, measuring a diameter to ± 20 µm",
+  "Ce texte est repris en tête de la spécification. Renseignez ensuite le capteur et la scène ci-dessous.": "This text heads the specification. Then enter the sensor and the scene below.",
+  "Set-up": "Set-up"
 };

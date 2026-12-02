@@ -1258,5 +1258,13 @@
   "Choisir l'optique": "Optik auswählen",
   "Le poste ci-dessus : champ 100 × 80 mm, défaut 200 µm, à 300 mm.": "Die Station oben: Sichtfeld 100 × 80 mm, Fehler 200 µm, in 300 mm Abstand.",
   "Choisir un exemple": "Beispiel wählen",
-  "Exemples": "Beispiele"
+  "Exemples": "Beispiele",
+  "Rechercher une application ou un exemple": "Anwendung oder Beispiel suchen",
+  "Exemples rapides": "Schnellbeispiele",
+  "Rapides": "Schnell",
+  "Décrire le set-up envisagé…": "Geplanten Aufbau beschreiben…",
+  "Décrivez le set-up envisagé": "Beschreiben Sie den geplanten Aufbau",
+  "Par exemple : caméra au-dessus d'un convoyeur à 400 mm, pièces de 80 × 60 mm, éclairage dôme, mesure d'un diamètre à ± 20 µm": "Zum Beispiel: Kamera über einem Förderband in 400 mm, Teile 80 × 60 mm, Domlicht, Durchmessermessung auf ± 20 µm",
+  "Ce texte est repris en tête de la spécification. Renseignez ensuite le capteur et la scène ci-dessous.": "Dieser Text steht am Anfang der Spezifikation. Geben Sie anschließend Sensor und Szene unten ein.",
+  "Set-up": "Aufbau"
 };

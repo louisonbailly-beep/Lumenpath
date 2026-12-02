@@ -5,7 +5,7 @@
   function n(x,d){ if(x==null||!isFinite(x)) return '∞'; return x.toLocaleString(I.locale,{minimumFractionDigits:d||0,maximumFractionDigits:d||0}); }
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function num(i){return parseFloat($(i).value)}
-  var FIELDS=['o_imx','o_sensor','o_sw','o_sh','o_p','o_mount','o_fovH','o_fovV','o_wd','o_depth','o_back','o_task','o_defect','o_k','o_prec','o_sub','o_nom','o_lam','o_coc'];
+  var FIELDS=['oApp','oDesc','o_imx','o_sensor','o_sw','o_sh','o_p','o_mount','o_fovH','o_fovV','o_wd','o_depth','o_back','o_task','o_defect','o_k','o_prec','o_sub','o_nom','o_lam','o_coc'];
   var PRE={
     defaut:{o_sensor:'IMX250 / IMX264',o_fovH:100,o_fovV:80,o_wd:300,o_depth:5,o_task:'detection',o_defect:200,o_k:3,o_back:false,o_nom:5.6},
     cote:{o_sensor:'IMX253 / IMX304',o_fovH:50,o_fovV:40,o_wd:250,o_depth:2,o_task:'mesure',o_prec:10,o_sub:3,o_back:true,o_nom:5.6},
@@ -49,7 +49,9 @@
     var ltLabel=t(lt.label);
     var MT=R.mount, mc=MT.chosen;
     var flange=function(m){return m.flange!=null?t(', tirage {t} mm',{t:dec(String(parseFloat(m.flange.toFixed(3))))}):''};
+    var appL=oAppLabel();
     var lines=[
+      appL?[$('oApp').value==='autre'?t('Set-up'):t('Application'), appL]:null,
       [t('Type'), ltLabel],
       [t('Objectif'), R.headline],
       [t('Grandissement'), n(R.m,4)+'×'+(kind==='telecentrique'?'':t(', focale calculée ≈ {f} mm',{f:n(R.fNeed,1)}))],
@@ -62,8 +64,9 @@
       [t('Monture'), mc?t(mc.label)+' ('+t(mc.thread)+flange(mc)+')':t('non précisée, {rec}',{rec:MT.recText})],
       [t('Ouverture'), t('f/{n} à {l} nm',{n:n(s.nom,1),l:s.lambda})]
     ];
+    lines=lines.filter(Boolean);
     var text=lines.map(function(l){ var k=l[0]; while(k.length<16) k+=' '; if(k.length===l[0].length) k+=' '; return k+l[1]; }).join('\n');
-    last={ inputs:snapshot(), spec:text, summary:{ type:lt.label, objectif:R.headline, grandissement:R.m, focale:kind==='telecentrique'?null:R.fNeed, resolution_lpmm:sp.nuK, cercle_mm:sp.circleMin, statut:st }, title:R.headline };
+    last={ inputs:snapshot(), spec:text, summary:{ type:lt.label, objectif:R.headline, grandissement:R.m, focale:kind==='telecentrique'?null:R.fNeed, resolution_lpmm:sp.nuK, cercle_mm:sp.circleMin, statut:st, application:appL||null }, title:(appL?appL.slice(0,60)+' · ':'')+R.headline };
 
     var g=window.LumenGauge?window.LumenGauge(R.reqPix/R.pixObj/2, n(R.pixObj,1)+' µm', t('pixel objet · max {v}',{v:n(R.reqPix,1)}), st, t('Pixel objet {a} µm pour un maximum de {b} µm',{a:n(R.pixObj,1),b:n(R.reqPix,1)})):'';
     var U=window.LumenUI, soft=U.soft;
@@ -130,7 +133,7 @@
     out.innerHTML=h;
     out.classList.toggle('anim', animNext); animNext=false;
   }
-  function clearPreset(){ [].forEach.call(document.querySelectorAll('[data-o]'),function(b){b.classList.remove('on'); b.setAttribute&&b.getAttribute('role')==='option'&&b.setAttribute('aria-selected','false');}); var oq=document.getElementById('oQ'); if(oq) oq.value=''; }
+  function clearPreset(){ [].forEach.call(document.querySelectorAll('[data-o]'),function(b){b.classList.remove('on')}); }
   document.addEventListener('input',function(e){
     var t=e.target; if(!t.closest||!t.closest('#oForm')) return;
     if(t.id==='o_imx') lookupImx(); else if(t.id==='o_sensor'){ fromSel(); $('o_imx').value=''; $('o_imxMsg').textContent=''; } else if(t.id==='o_sw'||t.id==='o_sh'||t.id==='o_p') selEl.value='custom';
@@ -143,31 +146,77 @@
     var tk=e.target.closest('[data-otask]'); if(tk){ $('o_task').value=tk.dataset.otask; syncTask(); clearPreset(); render(); }
   });
 
-  /* Menu compact « Partir d'un exemple » */
+  /* Sélecteur « Partir d'une application » : exemples rapides + les 27 applications du calculateur */
+  var QUICK={f:'rapides', t:'Exemples rapides', s:'Rapides', items:[['defaut','Défaut sur pièce'],['micro','Petit champ'],['grand','Grand champ']]};
+  function groups(){ var g=[QUICK]; try{ g=g.concat(window.LumenCalc&&LumenCalc.apps?LumenCalc.apps():[]); }catch(e){} return g; }
+  var OLBL={autre:'Décrire le set-up envisagé…'};
+  function lbl(k){ if(OLBL[k]) return OLBL[k]; var r=''; groups().forEach(function(g){ g.items.forEach(function(x){ if(x[0]===k) r=x[1]; }); }); return r; }
+  function oAppLabel(){ var k=$('oApp').value; if(k==='autre') return $('oDesc').value.trim(); return k?t(lbl(k)):''; }
+  function oKey(g,k){ return g.f==='rapides'?'q:'+k:'a:'+k; }
+  var ofam=null, oact=-1, ovis=[];
+  function onorm(x){ return String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
+  function buildOFams(){ $('oFams').innerHTML=groups().map(function(g){ return '<button type="button" class="fam" data-ofam="'+g.f+'" aria-pressed="'+(ofam===g.f)+'">'+esc(t(g.s))+'</button>'; }).join(''); }
+  function buildOList(){
+    var q=onorm($('oQ').dataset.q), h='', cur=$('oApp').value; ovis=[];
+    var opt=function(key,label){ ovis.push(key); return '<div role="option" id="oo-'+key.replace(':','-')+'" data-ok="'+key+'" aria-selected="'+(key===cur)+'">'+esc(label)+'</div>'; };
+    groups().forEach(function(g){
+      if(ofam && g.f!==ofam) return;
+      var its=g.items.filter(function(x){ return !q || onorm(t(x[1])+' '+x[1]+' '+t(g.t)+' '+g.t).indexOf(q)>=0; });
+      if(!its.length) return;
+      h+='<div role="group" aria-labelledby="og-'+g.f+'"><div class="ag" role="presentation" id="og-'+g.f+'">'+esc(t(g.t))+'</div>'+its.map(function(x){ return opt(oKey(g,x[0]), t(x[1])); }).join('')+'</div>';
+    });
+    if(!ovis.length) h+='<div class="ag none" role="presentation">'+esc(t('Aucune application ne correspond.'))+'</div>';
+    h+='<div role="group" aria-labelledby="og-autre"><div class="ag" role="presentation" id="og-autre">'+esc(t('Votre besoin'))+'</div>'+opt('autre', t(OLBL.autre))+'</div>';
+    $('oList').innerHTML=h; if(oact>=ovis.length) oact=ovis.length-1; oMark();
+  }
+  function oMark(){ var q=$('oQ'); [].forEach.call($('oList').querySelectorAll('[role=option]'),function(o){ o.classList.toggle('act', o.dataset.ok===ovis[oact]); }); if(oact>=0){ var el=$('oo-'+ovis[oact].replace(':','-')); q.setAttribute('aria-activedescendant', el?el.id:''); if(el&&el.scrollIntoView) el.scrollIntoView({block:'nearest'}); } else q.removeAttribute('aria-activedescendant'); }
+  function oOpen(){ buildOList(); $('oList').hidden=false; $('oQ').setAttribute('aria-expanded','true'); }
+  function oCurLabel(){ var k=$('oApp').value; if(!k) return ''; if(k==='autre') return t(OLBL.autre); return t(lbl(k.slice(2))); }
+  function oClose(restore){ var q=$('oQ'); $('oList').hidden=true; q.setAttribute('aria-expanded','false'); q.removeAttribute('aria-activedescendant'); oact=-1; q.dataset.q=''; if(restore) q.value=oCurLabel(); }
+  function oSetFam(f){ ofam=f; [].forEach.call(document.querySelectorAll('#oFams [data-ofam]'),function(b){ b.setAttribute('aria-pressed', String(b.dataset.ofam===ofam)); }); }
+  /* Réglages d'une application du calculateur, transposés au conseil d'optique (capteur conseillé par le moteur) */
+  function fromApp(k){
+    var p=window.LumenCalc&&LumenCalc.preset?LumenCalc.preset(k):null; if(!p) return;
+    var lam=550; try{ lam=C.resolveLambda({material:p.material,tcolor:p.tcolor||'rouge',lamCons:p.lamCons||'auto',lamC:p.lamC,lamFwhm:p.lamFwhm,lamMin:p.lamMin,lamMax:p.lamMax}).lam; }catch(e){}
+    var inp={fovH:p.fovH,fovV:p.fovV,wd:p.wd,depth:p.depth,defect:p.defect,k:p.k,color:!!p.color,globalOnly:true,speed:p.speed,exposure:p.exposure,nom:p.nom,cocPx:2,task:p.task,backlight:!!p.backlight,lambda:lam};
+    var r=C.rankSensors(inp), ev=r.filter(function(x){return !x.excluded&&x.status==='ok'})[0]||r.filter(function(x){return !x.excluded})[0]||r[0];
+    var meas=p.task==='mesure';
+    apply({o_fovH:p.fovH,o_fovV:p.fovV,o_wd:p.wd,o_depth:p.depth,o_task:p.task,o_defect:p.defect,o_k:Math.min(4,Math.max(2,p.k)),o_prec:meas?Math.max(1,Math.round(p.defect/2)):10,o_sub:3,o_back:!!p.backlight,o_nom:p.nom,o_lam:lam});
+    var inList=C.SENSORS.filter(function(x){return x.id===ev.sensor.id&&!x.swir})[0];
+    if(inList){ selEl.value=inList.id; fromSel(); } else { selEl.value='custom'; $('o_sw').value=ev.sensor.w; $('o_sh').value=ev.sensor.h; $('o_p').value=ev.sensor.p; }
+    $('o_imx').value=''; $('o_imxMsg').textContent='';
+  }
+  function oSelect(key){
+    $('oApp').value=key; oClose(true);
+    $('oDescW').classList.toggle('hidden', key!=='autre');
+    clearPreset();
+    if(key==='autre'){ $('oDesc').focus(); render(); return; }
+    animNext=true;
+    if(key.indexOf('q:')===0){ apply(PRE[key.slice(2)]); fromSel(); $('o_imx').value=''; $('o_imxMsg').textContent=''; }
+    else fromApp(key.slice(2));
+    render();
+  }
   (function(){
     var q=$('oQ'), L=$('oList'); if(!q||!L) return;
-    var act=-1;
-    function opts(){ return [].slice.call(L.querySelectorAll('[role=option]')); }
-    function mark(){ var o=opts(); o.forEach(function(x,i){ x.classList.toggle('act', i===act); }); if(act>=0) q.setAttribute('aria-activedescendant', o[act].id); else q.removeAttribute('aria-activedescendant'); }
-    function open(){ L.hidden=false; q.setAttribute('aria-expanded','true'); }
-    function close(){ L.hidden=true; q.setAttribute('aria-expanded','false'); act=-1; mark(); }
-    q.addEventListener('mousedown', function(e){ e.preventDefault(); if(L.hidden) open(); else close(); q.focus(); });
-    q.addEventListener('keydown', function(e){
-      var o=opts();
-      if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(L.hidden){ open(); act=Math.max(0,o.findIndex(function(x){return x.getAttribute('aria-selected')==='true';})); } else act = e.key==='ArrowDown' ? Math.min(o.length-1,act+1) : Math.max(0,act-1); mark(); }
-      else if(e.key==='Enter'||e.key===' '){ e.preventDefault(); if(L.hidden){ open(); act=0; mark(); } else if(act>=0) o[act].click(); }
-      else if(e.key==='Escape'){ if(!L.hidden){ e.preventDefault(); close(); } }
-      else if(e.key==='Tab'){ close(); }
+    buildOFams();
+    q.addEventListener('input',function(){ q.dataset.q=q.value; if(q.value) oSetFam(null); oact=q.value?0:-1; oOpen(); });
+    q.addEventListener('mousedown',function(){ if(L.hidden){ q.dataset.q=''; oOpen(); } });
+    q.addEventListener('focus',function(){ setTimeout(function(){ try{ q.select(); }catch(e){} },0); });
+    q.addEventListener('keydown',function(e){
+      var open=!L.hidden;
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(!open){ q.dataset.q=''; oOpen(); oact=Math.max(0,ovis.indexOf($('oApp').value)); oMark(); return; } oact=e.key==='ArrowDown'?Math.min(ovis.length-1,oact+1):Math.max(0,oact-1); oMark(); }
+      else if(e.key==='Enter'){ e.preventDefault(); if(open&&oact>=0) oSelect(ovis[oact]); else if(open&&ovis.length) oSelect(ovis[0]); }
+      else if(e.key==='Escape'){ if(open){ e.preventDefault(); e.stopPropagation(); oClose(true); oSetFam(null); } }
+      else if(e.key==='Tab'){ if(open) oClose(true); }
     });
-    L.addEventListener('mousedown', function(e){ e.preventDefault(); });
-    document.addEventListener('click', function(e){
-      var p=e.target.closest&&e.target.closest('#oList [data-o]');
-      if(p){ q.value=p.textContent; opts().forEach(function(x){ x.setAttribute('aria-selected', String(x===p)); }); close(); return; }
-      if(!L.hidden && !(e.target.closest&&e.target.closest('#oSel'))) close();
-    });
+    L.addEventListener('mousedown',function(e){ e.preventDefault(); });
+    L.addEventListener('click',function(e){ var o=e.target.closest('[data-ok]'); if(o) oSelect(o.dataset.ok); });
+    $('oSel').addEventListener('focusout',function(e){ if(!e.relatedTarget||!this.contains(e.relatedTarget)){ if(!L.hidden) oClose(true); } });
+    $('oFams').addEventListener('click',function(e){ var b=e.target.closest('[data-ofam]'); if(!b) return; oSetFam(ofam===b.dataset.ofam?null:b.dataset.ofam); q.value=''; q.dataset.q=''; oact=-1; oOpen(); q.focus(); });
+    $('oDesc').addEventListener('input',function(){ render(); });
   })();
-  window.LumenOptique = { state:function(){return last}, load:function(o){ apply(o); clearPreset(); animNext=true; render(); }, animate:function(){ animNext=true; render(); },
+  window.LumenOptique = { state:function(){return last}, load:function(o){ apply(Object.assign({oApp:'',oDesc:''},o)); clearPreset(); $('oDescW').classList.toggle('hidden',$('oApp').value!=='autre'); $('oQ').value=oCurLabel(); animNext=true; render(); }, animate:function(){ animNext=true; render(); },
     /* changement de langue : listes construites en JS, message de référence, puis résultats */
-    rerender:function(){ buildSelects(); lookupImx(); render(); } };
+    rerender:function(){ buildSelects(); lookupImx(); buildOFams(); $('oQ').value=oCurLabel(); if(!$('oList').hidden) buildOList(); render(); } };
   fromSel(); render();
 })();
