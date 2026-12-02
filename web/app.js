@@ -411,7 +411,7 @@
   var RQ_ECH=[['','Choisir…'],['1m','Moins d\'un mois'],['1-3m','1 à 3 mois'],['3-6m','3 à 6 mois'],['6m+','Plus de 6 mois'],['adefinir','À définir']];
   var RQ_BUD=[['','Choisir…'],['lt5k','Moins de 5 000 €'],['5-15k','5 000 à 15 000 €'],['15-50k','15 000 à 50 000 €'],['gt50k','Plus de 50 000 €'],['adefinir','À définir']];
   var RQ_COMPS=['Caméra','Objectif','Filtre','Éclairage','Câbles et connectique','Boîtier / protection','Support et fixation mécanique','PC industriel / carte d\'acquisition','Logiciel de vision','Intégration et mise en service'];
-  var RQ_LEVEL=[['conseil','Conseil uniquement','Nous étudions votre besoin et vous recommandons les composants.'],['sourcing','Sourcing des composants','Nous sélectionnons, chiffrons et fournissons les composants.'],['integration','Sourcing et aide à l\'intégration','Nous fournissons les composants et vous aidons à les mettre en service.']];
+  var RQ_LEVEL=[['conseil','Conseil uniquement','Nous étudions votre besoin et vous recommandons les composants.'],['sourcing','Sourcing des composants à prix négociés','Nous sélectionnons les composants, négocions les prix auprès des fournisseurs et vous les livrons.'],['integration','Sourcing et aide à l\'intégration','Nous fournissons les composants et vous aidons à les mettre en service.']];
   var RQ_PREF=[['email','E-mail'],['telephone','Téléphone'],['visio','Visioconférence']];
   var RQ_STATUS=[['nouvelle','nouvelle','neutral'],['en_cours','en cours','warn'],['devis_envoye','devis envoyé','ok'],['close','close','']];
   var RQ_TOOL={calculateur:'Calculateur complet',optique:'Optique conseillée',projet:'Projet enregistré'};

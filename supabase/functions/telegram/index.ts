@@ -151,7 +151,7 @@ async function auditScreen(): Promise<[string, Btn[][]]> {
 // ---------- Demandes de projet ----------
 const RSTAT: Record<string, string> = { nouvelle: "🆕 nouvelle", en_cours: "⏳ en cours", devis_envoye: "📄 devis envoyé", close: "✔️ close" };
 const RCODE: Record<string, string> = { nv: "nouvelle", ec: "en_cours", de: "devis_envoye", cl: "close" };
-const SERV: Record<string, string> = { conseil: "conseil uniquement", sourcing: "sourcing des composants", integration: "sourcing et aide à l'intégration" };
+const SERV: Record<string, string> = { conseil: "conseil uniquement", sourcing: "sourcing des composants à prix négociés", integration: "sourcing et aide à l'intégration" };
 function reqTitle(r: any) { const p = r.project || {}; return p.name || p.nom || p.application || "Projet sans nom"; }
 async function reqsScreen(): Promise<[string, Btn[][]]> {
   const { data } = await sb.from("project_requests").select("id,status,created_at,project,contact,sourcing").order("created_at", { ascending: false }).limit(8);
