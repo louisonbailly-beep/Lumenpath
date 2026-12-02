@@ -1256,5 +1256,7 @@
   "Décrivez la scène, Vision Path calcule, puis spécifie un objectif neutre à transmettre au fabricant ou à votre bureau d'études.": "Beschreiben Sie die Szene: Vision Path rechnet und spezifiziert dann ein herstellerneutrales Objektiv für den Hersteller oder Ihr Ingenieurbüro.",
   "Ouvrir le calculateur": "Rechner öffnen",
   "Choisir l'optique": "Optik auswählen",
-  "Le poste ci-dessus : champ 100 × 80 mm, défaut 200 µm, à 300 mm.": "Die Station oben: Sichtfeld 100 × 80 mm, Fehler 200 µm, in 300 mm Abstand."
+  "Le poste ci-dessus : champ 100 × 80 mm, défaut 200 µm, à 300 mm.": "Die Station oben: Sichtfeld 100 × 80 mm, Fehler 200 µm, in 300 mm Abstand.",
+  "Choisir un exemple": "Beispiel wählen",
+  "Exemples": "Beispiele"
 };

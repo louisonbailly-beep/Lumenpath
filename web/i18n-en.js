@@ -1256,5 +1256,7 @@
   "Décrivez la scène, Vision Path calcule, puis spécifie un objectif neutre à transmettre au fabricant ou à votre bureau d'études.": "Describe the scene: Vision Path calculates, then specifies a brand-neutral lens to send to the manufacturer or your engineering office.",
   "Ouvrir le calculateur": "Open the calculator",
   "Choisir l'optique": "Choose the optics",
-  "Le poste ci-dessus : champ 100 × 80 mm, défaut 200 µm, à 300 mm.": "The station above: 100 × 80 mm field of view, 200 µm defect, at 300 mm."
+  "Le poste ci-dessus : champ 100 × 80 mm, défaut 200 µm, à 300 mm.": "The station above: 100 × 80 mm field of view, 200 µm defect, at 300 mm.",
+  "Choisir un exemple": "Choose an example",
+  "Exemples": "Examples"
 };

@@ -417,8 +417,13 @@
   <div class="main" data-tab-view="optique" hidden>
     <form class="card side" id="oForm" autocomplete="off" onsubmit="return false">
       <div style="display:flex;flex-direction:column;gap:8px">
-        <span class="cap">Partir d'un exemple</span>
-        <div class="chips"><button type="button" class="chip" data-o="defaut">Défaut sur pièce</button><button type="button" class="chip" data-o="cote">Mesure de cote</button><button type="button" class="chip" data-o="micro">Petit champ</button><button type="button" class="chip" data-o="grand">Grand champ</button></div>
+        <div class="appsel" id="oSel">
+          <label class="f strong" for="oQ">Partir d'un exemple</label>
+          <div class="combo">
+            <input id="oQ" type="text" readonly role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="oList" placeholder="Choisir un exemple">
+            <div class="listbox" id="oList" role="listbox" aria-label="Exemples" hidden><div role="option" id="oo-defaut" data-o="defaut" aria-selected="false">Défaut sur pièce</div><div role="option" id="oo-cote" data-o="cote" aria-selected="false">Mesure de cote</div><div role="option" id="oo-micro" data-o="micro" aria-selected="false">Petit champ</div><div role="option" id="oo-grand" data-o="grand" aria-selected="false">Grand champ</div></div>
+          </div>
+        </div>
       </div>
       <div class="grp">
         <div class="step"><em>1</em>Votre capteur</div>
