@@ -198,13 +198,13 @@ pre.spec-txt{margin:0 22px 22px;padding:16px 18px;border-radius:var(--r);border:
 .chart text{fill:var(--muted);font:12px var(--font)}
 .chart .axis{stroke:var(--line-strong)}
 .chart .grid{stroke:var(--line)}
-.chart .curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
-.chart .area{fill:var(--ink);opacity:.05}
+.chart .curve{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+.chart .area{fill:var(--accent);opacity:.08}
 .chart .nyq{stroke:var(--muted);stroke-dasharray:3 4}
 .chart .req{stroke:var(--warn);stroke-width:1.25;stroke-dasharray:3 4}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:var(--t-cap);color:var(--muted);margin-top:10px}
 .legend span::before{content:"";display:inline-block;width:14px;border-top:2px solid;margin-right:6px;vertical-align:middle}
-.legend .l1::before{border-color:var(--ink)}
+.legend .l1::before{border-color:var(--accent)}
 .legend .l2::before{border-top:1.5px dashed var(--muted)}
 .legend .l3::before{border-top:1.5px dashed var(--warn)}
 
