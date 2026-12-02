@@ -6,7 +6,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 // Moteur de calcul : le même fichier que le site (app/src/core.js), chargé depuis le dépôt public.
 const CORE_URLS = [
   "https://cdn.jsdelivr.net/gh/louisonbailly-beep/Lumenpath@main/app/src/core.js",
-  "https://louisonbailly-beep.github.io/Lumenpath/app/src/core.js",
+  "https://visionpath.fr/app/src/core.js",
 ];
 // deno-lint-ignore no-explicit-any
 let C: any = null;
@@ -17,7 +17,7 @@ async function engine() {
   }
   throw new Error("moteur indisponible");
 }
-const SITE = "https://louisonbailly-beep.github.io/Lumenpath/";
+const SITE = "https://visionpath.fr/";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
 let cfg: { token: string; owner: string; secret: string } | null = null;
