@@ -415,11 +415,8 @@
   var RQ_PREF=[['email','E-mail'],['telephone','Téléphone'],['visio','Visioconférence']];
   var RQ_STATUS=[['nouvelle','nouvelle','neutral'],['en_cours','en cours','warn'],['devis_envoye','devis envoyé','ok'],['close','close','']];
   var RQ_TOOL={calculateur:'Calculateur complet',optique:'Optique conseillée',projet:'Projet enregistré'};
-  function fk(s){ s=String(s||'').trim(); return I.key(s)||s; }
-  /* les 27 applications du calculateur, lues dans ses puces (libellés français) */
-  var RQ_APPS=[].map.call(document.querySelectorAll('#form .pgrp'),function(g){
-    return { t:fk(g.querySelector('.pgrp-t').textContent), items:[].map.call(g.querySelectorAll('[data-p]'),function(c){ return [c.dataset.p,fk(c.textContent)]; }).filter(function(x){ return x[0]!=='autre'; }) };
-  }).filter(function(g){ return g.items.length; });
+  /* les 27 applications du calculateur, groupées par famille (libellés français) */
+  var RQ_APPS=(window.LumenCalc&&window.LumenCalc.apps?window.LumenCalc.apps():[]).filter(function(g){ return g.items.length; });
   var RQ_APP_LABEL={}; RQ_APPS.forEach(function(g){ g.items.forEach(function(x){ RQ_APP_LABEL[x[0]]=x[1]; }); });
   function lookup(list,k,col){ for(var i=0;i<list.length;i++) if(list[i][0]===k) return list[i][col||1]; return null; }
   function rqOpts(list){ return list.map(function(o){ return '<option value="'+esc(o[0])+'">'+esc(t(o[1]))+'</option>'; }).join(''); }

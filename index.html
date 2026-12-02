@@ -20,7 +20,7 @@
 <div data-view="home" hidden>
   <header class="site-head"><div class="wrap">
     <a class="brand" href="#/"><svg width="28" height="21" aria-hidden="true"><use href="#logo"/></svg><span>vision<span class="light">path</span></span></a>
-    <nav aria-label="Sections"><a href="#/" data-scroll="assemblage">Assemblage</a><a href="#/" data-scroll="exemple">Exemple</a><a href="#/" data-scroll="outils">Outils</a><a href="#/" data-scroll="methode">Méthode</a><a href="#/" data-scroll="donnees">Données</a></nav>
+    <nav aria-label="Sections"><a href="#/" data-scroll="assemblage">Assemblage</a><a href="#/" data-scroll="outils">Outils</a><a href="#/" data-scroll="exemple">Exemple</a><a href="#/" data-scroll="donnees">Données</a></nav>
     <div class="actions"><div class="lang" role="group" aria-label="Langue"><button type="button" data-lang="fr" lang="fr" title="Français" aria-pressed="true">FR</button><button type="button" data-lang="en" lang="en" title="English" aria-pressed="false">EN</button><button type="button" data-lang="de" lang="de" title="Deutsch" aria-pressed="false">DE</button></div><a class="btn sm" href="#/connexion">Se connecter</a><a class="btn sm pri" href="#/inscription">Créer un accès</a></div>
   </div></header>
 
@@ -68,22 +68,20 @@
     </div>
   </section>
 
-  <section class="wrap sec" id="exemple">
-    <div class="head2"><span class="eyebrow">Exemple de calcul</span><h2>Chaque valeur, avec sa formule.</h2><p class="sub">Le poste ci-dessus, tel que Vision Path le dimensionne : grandissement, focale, résolution de l'objectif et plage d'ouverture.</p></div>
-    <div class="card sample">
-      <div class="top"><span>Exemple de calcul</span><span>Champ 100 × 80 mm · défaut 200 µm</span></div>
-      <svg viewBox="0 0 520 170" role="img" aria-label="Schéma : pièce, objectif, capteur, distance de travail">
-        <rect x="40" y="48" width="8" height="74" rx="1.5" fill="var(--faint)" opacity="0.5"/>
-        <line x1="44" y1="146" x2="250" y2="146" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
-        <ellipse cx="250" cy="85" rx="9" ry="44" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
-        <line class="ray" pathLength="1" x1="48" y1="48" x2="250" y2="42" stroke="var(--accent)" stroke-width="1.2"/><line class="ray" pathLength="1" x1="250" y1="42" x2="452" y2="104" stroke="var(--accent)" stroke-width="1.2"/>
-        <line class="ray" pathLength="1" x1="48" y1="122" x2="250" y2="128" stroke="var(--accent)" stroke-width="1.2"/><line class="ray" pathLength="1" x1="250" y1="128" x2="452" y2="66" stroke="var(--accent)" stroke-width="1.2"/>
-        <rect x="452" y="58" width="7" height="54" rx="1" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
-        <text x="146" y="162" text-anchor="middle" font-size="11" fill="var(--muted)">distance de travail 300 mm</text>
-        <text x="44" y="36" text-anchor="middle" font-size="11" fill="var(--muted)">100 × 80 mm</text>
-        <text x="455" y="48" text-anchor="middle" font-size="11" fill="var(--muted)">2448 × 2048 px</text>
-      </svg>
-      <dl>
+  <section class="wrap sec" id="outils">
+    <div class="head2"><h2>Trois calculs, une même méthode.</h2><p class="sub">Décrivez la scène, Vision Path calcule, puis spécifie un objectif neutre à transmettre au fabricant ou à votre bureau d'études.</p></div>
+    <div class="tools">
+      <div><span class="t">Calculateur complet</span><span class="d">Classement des capteurs, objectif spécifié sans marque, catalogue importable, prix indicatif des caméras.</span><a class="go" href="#/calculateur">Ouvrir le calculateur</a></div>
+      <div><span class="t">Optique conseillée</span><span class="d">Focale, standard, macro ou télécentrique, doubleur, allonge et monture. Détection ou mesure.</span><a class="go" href="#/optique">Choisir l'optique</a></div>
+      <div><span class="t">Lumière et filtre</span><span class="d">De la matière à la longueur d'onde, au filtre et à la polarisation, avec le décalage en bord de champ.</span><span class="go off">Inclus dans le calculateur</span></div>
+    </div>
+  </section>
+
+  <div class="band alt"><section class="wrap sec two" id="exemple">
+    <div class="ex">
+      <h2 class="h3">Chaque valeur, avec sa formule.</h2>
+      <p class="sub">Le poste ci-dessus : champ 100 × 80 mm, défaut 200 µm, à 300 mm.</p>
+      <dl class="ex-dl">
         <div><dt>Grandissement</dt><dd>0,0845×</dd></div>
         <div><dt>Focale</dt><dd>≈ 23,4 mm</dd></div>
         <div><dt>Type</dt><dd>Standard</dd></div>
@@ -92,39 +90,20 @@
         <div><dt>Ouverture</dt><dd>f/2,4 à f/7,9</dd></div>
       </dl>
     </div>
-  </section>
-
-  <div class="band alt"><section class="wrap sec" id="outils">
-    <div class="head2"><span class="eyebrow">Outils</span><h2>Trois calculs, une même méthode.</h2><p class="sub">Partez de la scène ou de votre capteur : Vision Path remonte jusqu'à l'objectif, au filtre et à la lumière.</p></div>
-    <div class="tools">
-      <a href="#/calculateur"><span class="k">Calculateur complet</span><span class="t">Capteur, objectif, lumière</span><span class="d">Classement des capteurs, objectif spécifié sans marque, catalogue importable, prix indicatif des caméras.</span><span class="go">Ouvrir le calculateur ›</span></a>
-      <a href="#/optique"><span class="k">Optique conseillée</span><span class="t">À partir de votre capteur</span><span class="d">Focale, standard, macro ou télécentrique, doubleur, allonge et monture. Détection ou mesure.</span><span class="go">Choisir l'optique ›</span></a>
-      <div><span class="k">Lumière et filtre</span><span class="t">Longueur d'onde et filtre</span><span class="d">De la matière à la longueur d'onde, au filtre et à la polarisation, avec le décalage en bord de champ.</span><span class="go" style="color:var(--muted)">Inclus dans le calculateur</span></div>
+    <div class="ex" id="donnees">
+      <h2 class="h3">Vos projets restent les vôtres.</h2>
+      <ul class="lines">
+        <li><span class="t">Confidentiel par défaut</span><span class="d">Un projet n'est visible que de son auteur et des administrateurs habilités.</span></li>
+        <li><span class="t">Deux accords séparés et révocables</span><span class="d">L'entraînement de l'IA et la transmission à un intégrateur ou à un bureau d'études demandent chacun votre accord.</span></li>
+        <li><span class="t">Calculs vérifiables</span><span class="d">L'IA conseille, mais ne remplace jamais une formule affichée.</span></li>
+      </ul>
     </div>
-  </section></div>
-
-  <section class="wrap sec" id="methode">
-    <div class="head2"><span class="eyebrow">Méthode</span><h2>De la contrainte à la fiche, en trois étapes.</h2></div>
-    <ol class="steps3">
-      <li><span class="n">Étape 1</span><span class="t">Décrire</span><span class="d">Capteur, champ de vue, distance de travail, taille du défaut ou précision de mesure.</span></li>
-      <li><span class="n">Étape 2</span><span class="t">Calculer</span><span class="d">Grandissement, focale, Nyquist, diffraction, profondeur de champ, distorsion.</span></li>
-      <li><span class="n">Étape 3</span><span class="t">Spécifier</span><span class="d">Un cahier des charges d'objectif neutre, à envoyer à un fabricant ou à votre bureau d'études.</span></li>
-    </ol>
-  </section>
-
-  <div class="band alt"><section class="wrap sec two" id="donnees">
-    <div class="head2"><span class="eyebrow">Données</span><h2>Vos projets restent les vôtres.</h2></div>
-    <ul class="lines">
-      <li><span class="t">Confidentiel par défaut</span><span class="d">Un projet n'est visible que de son auteur et des administrateurs habilités.</span></li>
-      <li><span class="t">Deux accords séparés et révocables</span><span class="d">L'entraînement de l'IA et la transmission à un intégrateur ou à un bureau d'études demandent chacun votre accord.</span></li>
-      <li><span class="t">Calculs vérifiables</span><span class="d">L'IA conseille, mais ne remplace jamais une formule affichée.</span></li>
-    </ul>
   </section></div>
 
   <section class="wrap cta-band">
     <h2>Prêt à dimensionner votre prochain poste ?</h2>
-    <p class="muted" style="font-size:19px">Créez un accès professionnel en deux minutes.</p>
-    <div class="actions" style="justify-content:center"><a class="btn lg pri" href="#/inscription">Créer un accès</a><a class="btn lg" href="#/connexion">Se connecter</a></div>
+    <p class="muted">Créez un accès professionnel en deux minutes.</p>
+    <a class="btn lg pri" href="#/inscription">Créer un accès</a>
   </section>
 
   <footer class="site-foot"><div class="wrap"><span>Vision Path · conseil optique pour la vision industrielle</span><span>Confidentialité · Conditions · Contact</span><div class="lang" role="group" aria-label="Langue"><button type="button" data-lang="fr" lang="fr" title="Français" aria-pressed="true">FR</button><button type="button" data-lang="en" lang="en" title="English" aria-pressed="false">EN</button><button type="button" data-lang="de" lang="de" title="Deutsch" aria-pressed="false">DE</button></div></div></footer>
@@ -319,10 +298,14 @@
   <!-- ---------- Calculateur complet ---------- -->
   <div class="main" data-tab-view="calculateur">
     <form class="card side" id="form" autocomplete="off" onsubmit="return false">
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <span class="cap">Partir d'une application</span>
+      <div class="appsel" id="appSel">
+        <label class="f strong" for="appQ">Que voulez-vous contrôler ?</label>
+        <div class="fams" id="appFams" role="group" aria-label="Familles d'applications"></div>
         <input type="hidden" id="app" value="aspect">
-        <div class="presets"><div class="pgrp"><span class="pgrp-t">Mesure dimensionnelle</span><div class="chips"><button type="button" class="chip" data-p="cote">Mesure de cote</button><button type="button" class="chip" data-p="profil">Profil, silhouette</button><button type="button" class="chip" data-p="trous">Position de perçages</button><button type="button" class="chip" data-p="precision">Petites pièces de précision</button></div></div><div class="pgrp"><span class="pgrp-t">Aspect et défauts</span><div class="chips"><button type="button" class="chip on" data-p="aspect">Aspect pièce</button><button type="button" class="chip" data-p="rayures">Rayures sur métal brillant</button><button type="button" class="chip" data-p="pcb">Carte électronique</button><button type="button" class="chip" data-p="colle">Cordon de colle UV</button><button type="button" class="chip" data-p="verre">Verre et transparents</button><button type="button" class="chip" data-p="bande">Bande en défilement</button><button type="button" class="chip" data-p="chaud">Pièce chaude</button></div></div><div class="pgrp"><span class="pgrp-t">Lecture et identification</span><div class="chips"><button type="button" class="chip" data-p="code">DataMatrix</button><button type="button" class="chip" data-p="barres">Code-barres sur colis</button><button type="button" class="chip" data-p="ocr">Lecture de texte (OCR)</button><button type="button" class="chip" data-p="etiquette">Présence d'étiquette</button></div></div><div class="pgrp"><span class="pgrp-t">Présence, comptage et tri</span><div class="chips"><button type="button" class="chip" data-p="presence">Présence / absence</button><button type="button" class="chip" data-p="assemblage">Contrôle d'assemblage</button><button type="button" class="chip" data-p="comptage">Comptage de pièces</button><button type="button" class="chip" data-p="couleur">Tri par couleur</button><button type="button" class="chip" data-p="forme">Tri par forme</button></div></div><div class="pgrp"><span class="pgrp-t">Guidage robot</span><div class="chips"><button type="button" class="chip" data-p="vrac">Prise en vrac</button><button type="button" class="chip" data-p="pick">Pick and place</button></div></div><div class="pgrp"><span class="pgrp-t">Infrarouge (SWIR)</span><div class="chips"><button type="button" class="chip" data-p="niveau">Niveau de remplissage</button><button type="button" class="chip" data-p="silicium">Fissures dans le silicium</button><button type="button" class="chip" data-p="corps">Corps étrangers alimentaires</button><button type="button" class="chip" data-p="fruits">Tri de fruits</button><button type="button" class="chip" data-p="plastiques">Tri de plastiques</button></div></div><div class="pgrp"><span class="pgrp-t">Votre besoin</span><div class="chips"><button type="button" class="chip chip-free" data-p="autre">Autre application…</button></div></div></div>
+        <div class="combo">
+          <input id="appQ" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="appList" autocomplete="off" spellcheck="false" placeholder="Rechercher une application">
+          <div class="listbox" id="appList" role="listbox" aria-label="Applications" hidden></div>
+        </div>
         <label class="f hidden" id="appDescW">Décrivez ce que le poste de vision doit réaliser<textarea id="appDesc" rows="3" placeholder="Par exemple : vérifier que chaque flacon de 50 ml a son bouchon, à 120 flacons par minute"></textarea><small>Ce texte est repris en tête de la spécification et du projet enregistré. Réglez ensuite la scène ci-dessous.</small></label>
       </div>
       <div class="grp">
@@ -345,73 +328,87 @@
         <label class="check"><input id="color" type="checkbox"> Caméra couleur (matrice de Bayer) : double le nombre de pixels exigé.</label>
       </div>
       <div class="grp">
-        <div class="step"><em>3</em>Matière et lumière</div>
+        <div class="step"><em>3</em>Matière visible</div>
         <label class="f strong">Matière<select id="material"></select></label>
         <label class="f strong hidden" id="tcolorW">Couleur du motif à contraster<select id="tcolor"><option value="rouge">Rouge</option><option value="vert">Vert</option><option value="bleu">Bleu</option><option value="jaune">Jaune</option></select></label>
         <label class="check"><input id="glare" type="checkbox"> Reflets gênants sur la surface (polarisation).</label>
       </div>
-      <div class="grp">
-        <div class="step"><em>4</em>Environnement</div>
-        <label class="check"><input id="envOn" type="checkbox"> Ajouter des contraintes d'environnement</label>
-        <div class="env-box hidden" id="envBox">
-          <label class="f strong">Environnement / exposition<select id="envExpo"><option value="sec" selected>Intérieur propre et sec</option><option value="poussiere">Atelier poussiéreux</option><option value="projections">Projections d'eau ou d'huile</option><option value="lavage">Lavage haute pression (agroalimentaire, pharmaceutique)</option><option value="exterieur">Extérieur (pluie, UV)</option><option value="immersion">Immersion temporaire</option></select></label>
-          <div class="two-col">
-            <label class="f">Température min.<span class="inp"><input id="envTmin" type="number" inputmode="decimal" step="any" value="10"><i>°C</i></span></label>
-            <label class="f">Température max.<span class="inp"><input id="envTmax" type="number" inputmode="decimal" step="any" value="35"><i>°C</i></span></label>
+      <div class="folds">
+        <details class="fold">
+          <summary><span class="fold-t">Environnement</span><span class="fold-v" id="svEnv"></span></summary>
+          <div>
+            <label class="check"><input id="envOn" type="checkbox"> Ajouter des contraintes d'environnement</label>
+            <div class="env-box hidden" id="envBox">
+              <label class="f strong">Environnement / exposition<select id="envExpo"><option value="sec" selected>Intérieur propre et sec</option><option value="poussiere">Atelier poussiéreux</option><option value="projections">Projections d'eau ou d'huile</option><option value="lavage">Lavage haute pression (agroalimentaire, pharmaceutique)</option><option value="exterieur">Extérieur (pluie, UV)</option><option value="immersion">Immersion temporaire</option></select></label>
+              <div class="two-col">
+                <label class="f">Température min.<span class="inp"><input id="envTmin" type="number" inputmode="decimal" step="any" value="10"><i>°C</i></span></label>
+                <label class="f">Température max.<span class="inp"><input id="envTmax" type="number" inputmode="decimal" step="any" value="35"><i>°C</i></span></label>
+              </div>
+              <label class="check"><input id="envHumid" type="checkbox"> Humidité ou condensation</label>
+              <div class="two-col">
+                <label class="f">Vibrations<select id="envVib"><option value="aucune" selected>Aucune</option><option value="moderees">Modérées (machine, convoyeur)</option><option value="fortes">Fortes (robot, presse, véhicule)</option></select></label>
+                <label class="f">Chocs<select id="envShock"><option value="aucun" selected>Aucun</option><option value="ponctuels">Ponctuels (manutention)</option><option value="repetes">Répétés (robot, impact)</option></select></label>
+              </div>
+              <label class="check"><input id="envFood" type="checkbox"> Hygiène alimentaire, contact produit</label>
+              <label class="check"><input id="envAtex" type="checkbox"> Atmosphère explosive (ATEX)</label>
+              <div class="f">Encombrement maximal disponible<small>Facultatif. Longueur dans l'axe de visée × largeur × hauteur.</small></div>
+              <div class="three-col">
+                <span class="inp"><input id="envSpL" type="number" inputmode="decimal" min="0" step="any" placeholder="longueur" aria-label="Longueur disponible"><i>mm</i></span>
+                <span class="inp"><input id="envSpW" type="number" inputmode="decimal" min="0" step="any" placeholder="largeur" aria-label="Largeur disponible"><i>mm</i></span>
+                <span class="inp"><input id="envSpH" type="number" inputmode="decimal" min="0" step="any" placeholder="hauteur" aria-label="Hauteur disponible"><i>mm</i></span>
+              </div>
+            </div>
           </div>
-          <label class="check"><input id="envHumid" type="checkbox"> Humidité ou condensation</label>
-          <div class="two-col">
-            <label class="f">Vibrations<select id="envVib"><option value="aucune" selected>Aucune</option><option value="moderees">Modérées (machine, convoyeur)</option><option value="fortes">Fortes (robot, presse, véhicule)</option></select></label>
-            <label class="f">Chocs<select id="envShock"><option value="aucun" selected>Aucun</option><option value="ponctuels">Ponctuels (manutention)</option><option value="repetes">Répétés (robot, impact)</option></select></label>
+        </details>
+        <details class="fold">
+          <summary><span class="fold-t">Mouvement</span><span class="fold-v" id="svMove"></span></summary>
+          <div>
+            <div class="two-col">
+              <label class="f">Vitesse de la pièce<span class="inp"><input id="speed" type="number" min="0" step="any" value="0"><i>mm/s</i></span></label>
+              <label class="f">Exposition<span class="inp"><input id="exposure" type="number" min="1" step="any" value="200"><i>µs</i></span></label>
+            </div>
+            <label class="check"><input id="globalOnly" type="checkbox" checked> Obturateur global uniquement (pièce en mouvement).</label>
           </div>
-          <label class="check"><input id="envFood" type="checkbox"> Hygiène alimentaire, contact produit</label>
-          <label class="check"><input id="envAtex" type="checkbox"> Atmosphère explosive (ATEX)</label>
-          <div class="f">Encombrement maximal disponible<small>Facultatif. Longueur dans l'axe de visée × largeur × hauteur.</small></div>
-          <div class="three-col">
-            <span class="inp"><input id="envSpL" type="number" inputmode="decimal" min="0" step="any" placeholder="longueur" aria-label="Longueur disponible"><i>mm</i></span>
-            <span class="inp"><input id="envSpW" type="number" inputmode="decimal" min="0" step="any" placeholder="largeur" aria-label="Largeur disponible"><i>mm</i></span>
-            <span class="inp"><input id="envSpH" type="number" inputmode="decimal" min="0" step="any" placeholder="hauteur" aria-label="Hauteur disponible"><i>mm</i></span>
+        </details>
+        <details class="fold">
+          <summary><span class="fold-t">Lumière</span><span class="fold-v" id="svLight"></span></summary>
+          <div>
+            <label class="f">Longueur d'onde<select id="lamCons"><option value="auto" selected>Aucune : conseil selon la matière</option><option value="source">Source ou éclairage imposé</option><option value="band">Plage imposée</option></select></label>
+            <div class="two-col hidden" id="lamSrcW">
+              <label class="f">Centre<span class="inp"><input id="lamC" type="number" min="200" max="1700" step="any" value="850"><i>nm</i></span></label>
+              <label class="f">Largeur mi-hauteur<span class="inp"><input id="lamFwhm" type="number" min="1" step="any" value="30"><i>nm</i></span></label>
+            </div>
+            <div class="two-col hidden" id="lamBandW">
+              <label class="f">λ minimale<span class="inp"><input id="lamMin" type="number" min="200" max="1700" step="any" value="620"><i>nm</i></span></label>
+              <label class="f">λ maximale<span class="inp"><input id="lamMax" type="number" min="200" max="1700" step="any" value="680"><i>nm</i></span></label>
+            </div>
+            <label class="f">Lumière ambiante<select id="ambient"><option value="maitrisee" selected>Maîtrisée (carter, local sombre)</option><option value="forte">Forte (jour, atelier éclairé)</option></select></label>
+            <label class="check"><input id="backlight" type="checkbox"> Contre-jour (silhouette de la pièce).</label>
           </div>
-        </div>
+        </details>
+        <details class="fold">
+          <summary><span class="fold-t">Optique</span><span class="fold-v" id="svOpt"></span></summary>
+          <div>
+            <div class="two-col">
+              <label class="f">Ouverture nominale<select id="nom"><option>1.4</option><option>2</option><option>2.8</option><option>4</option><option selected>5.6</option><option>8</option><option>11</option><option>16</option></select></label>
+              <label class="f">Flou admis<select id="coc"><option value="1">1 pixel</option><option value="2" selected>2 pixels</option></select></label>
+            </div>
+          </div>
+        </details>
+        <details class="fold">
+          <summary><span class="fold-t">Catalogue</span><span class="fold-v" id="svCat"></span></summary>
+          <div>
+            <label class="check"><input id="showPrice" type="checkbox" checked> Prix indicatif de caméra pour chaque capteur, en euros hors taxes.</label>
+            <label class="check"><input id="useDemo" type="checkbox" checked> Exemples d'objectifs sans marque</label>
+            <label class="check"><input id="showBrand" type="checkbox"> Afficher fabricant et référence</label>
+            <label class="f">Importer un catalogue (CSV)<input id="csvFile" type="file" accept=".csv,.txt,text/csv"></label>
+            <label class="f">ou coller le contenu<textarea id="csvText" placeholder="ref;fabricant;serie;type;focale_mm;..." spellcheck="false"></textarea></label>
+            <div class="actions"><button type="button" class="btn sm" id="csvLoad">Charger</button><button type="button" class="btn sm" id="csvTpl">Remplir un modèle</button><button type="button" class="btn sm" id="csvClear">Vider</button></div>
+            <span class="muted mono" style="font-size:12px" id="csvMsg">Aucun catalogue importé.</span>
+          </div>
+        </details>
       </div>
-      <details>
-        <summary>Options avancées</summary>
-        <div>
-          <label class="check"><input id="backlight" type="checkbox"> Contre-jour (silhouette de la pièce).</label>
-          <h3>Mouvement</h3>
-          <div class="two-col">
-            <label class="f">Vitesse de la pièce<span class="inp"><input id="speed" type="number" min="0" step="any" value="0"><i>mm/s</i></span></label>
-            <label class="f">Exposition<span class="inp"><input id="exposure" type="number" min="1" step="any" value="200"><i>µs</i></span></label>
-          </div>
-          <label class="check"><input id="globalOnly" type="checkbox" checked> Obturateur global uniquement (pièce en mouvement).</label>
-          <h3>Longueur d'onde</h3>
-          <label class="f">Contrainte<select id="lamCons"><option value="auto" selected>Aucune : conseil selon la matière</option><option value="source">Source ou éclairage imposé</option><option value="band">Plage imposée</option></select></label>
-          <div class="two-col hidden" id="lamSrcW">
-            <label class="f">Centre<span class="inp"><input id="lamC" type="number" min="200" max="1700" step="any" value="850"><i>nm</i></span></label>
-            <label class="f">Largeur mi-hauteur<span class="inp"><input id="lamFwhm" type="number" min="1" step="any" value="30"><i>nm</i></span></label>
-          </div>
-          <div class="two-col hidden" id="lamBandW">
-            <label class="f">λ minimale<span class="inp"><input id="lamMin" type="number" min="200" max="1700" step="any" value="620"><i>nm</i></span></label>
-            <label class="f">λ maximale<span class="inp"><input id="lamMax" type="number" min="200" max="1700" step="any" value="680"><i>nm</i></span></label>
-          </div>
-          <label class="f">Lumière ambiante<select id="ambient"><option value="maitrisee" selected>Maîtrisée (carter, local sombre)</option><option value="forte">Forte (jour, atelier éclairé)</option></select></label>
-          <h3>Optique</h3>
-          <div class="two-col">
-            <label class="f">Ouverture nominale<select id="nom"><option>1.4</option><option>2</option><option>2.8</option><option>4</option><option selected>5.6</option><option>8</option><option>11</option><option>16</option></select></label>
-            <label class="f">Flou admis<select id="coc"><option value="1">1 pixel</option><option value="2" selected>2 pixels</option></select></label>
-          </div>
-          <h3>Chiffrage</h3>
-          <label class="check"><input id="showPrice" type="checkbox" checked> Prix indicatif de caméra pour chaque capteur, en euros hors taxes.</label>
-          <h3>Catalogue d'objectifs</h3>
-          <label class="check"><input id="useDemo" type="checkbox" checked> Exemples d'objectifs sans marque</label>
-          <label class="check"><input id="showBrand" type="checkbox"> Afficher fabricant et référence</label>
-          <label class="f">Importer un catalogue (CSV)<input id="csvFile" type="file" accept=".csv,.txt,text/csv"></label>
-          <label class="f">ou coller le contenu<textarea id="csvText" placeholder="ref;fabricant;serie;type;focale_mm;..." spellcheck="false"></textarea></label>
-          <div class="actions"><button type="button" class="btn sm" id="csvLoad">Charger</button><button type="button" class="btn sm" id="csvTpl">Remplir un modèle</button><button type="button" class="btn sm" id="csvClear">Vider</button></div>
-          <span class="muted mono" style="font-size:12px" id="csvMsg">Aucun catalogue importé.</span>
-        </div>
-      </details>
-      <p class="muted" style="font-size:13px">Les résultats se mettent à jour en direct. Rien à valider.</p>
+      <p class="muted live">Les résultats se mettent à jour en direct. Rien à valider.</p>
     </form>
     <div class="results" id="out" aria-live="polite"></div>
   </div>
